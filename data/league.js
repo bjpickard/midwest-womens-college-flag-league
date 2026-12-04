@@ -97,11 +97,11 @@ MWCFL.archive = {
   }
 };
 
-/* 2025 (first season): standings are W-L as published; game results are UW-Stout's games only for now. */
+/* 2025 (first season): standings are W-L as published; game results are UW-Stout and Augsburg games for now. */
 MWCFL.archive[2025] = {
-  partial: "Results shown are UW-Stout's games only. The complete 2025 results will be added.",
+  partial: "Results shown are for UW-Stout and Augsburg. The complete 2025 results will be added.",
   standings: [
-      {"id":"aug","w":5,"l":1},
+      {"id":"aug","w":5,"l":1,"pf":190,"pa":107},
       {"id":"bet","w":4,"l":2},
       {"id":"con","w":4,"l":2},
       {"id":"stout","w":4,"l":2,"pf":204,"pa":97},
@@ -110,8 +110,8 @@ MWCFL.archive[2025] = {
       {"id":"gus","w":0,"l":6}
   ],
   weeks: [
-    {"label":"Jamboree 1","date":"2025-04-05","host":"nw","where":"Reynolds Field, St. Paul, Minn.","games":[{"t1":"stout","t2":"nw","s1":42,"s2":8,"time":"12:00 PM"},{"t1":"stout","t2":"gus","s1":61,"s2":0,"time":"1:30 PM"}]},
-    {"label":"Jamboree 2","date":"2025-04-12","host":"stout","where":"Williams Stadium, Menomonie, Wis.","games":[{"t1":"stout","t2":"bet","s1":26,"s2":35,"time":"12:00 PM"},{"t1":"stout","t2":"augs","s1":36,"s2":32,"time":"12:45 PM"},{"t1":"stout","t2":"con","s1":6,"s2":14,"time":"2:15 PM"},{"t1":"stout","t2":"aug","s1":33,"s2":8,"time":"3:45 PM"}]},
+    {"label":"Jamboree 1","date":"2025-04-05","host":"nw","where":"Reynolds Field, St. Paul, Minn.","games":[{"t1":"stout","t2":"nw","s1":42,"s2":8,"time":"12:00 PM"},{"t1":"stout","t2":"gus","s1":61,"s2":0,"time":"1:30 PM"},{"t1":"aug","t2":"nw","s1":39,"s2":0},{"t1":"aug","t2":"augs","s1":32,"s2":25},{"t1":"aug","t2":"con","s1":24,"s2":19}]},
+    {"label":"Jamboree 2","date":"2025-04-12","host":"stout","where":"Williams Stadium, Menomonie, Wis.","games":[{"t1":"stout","t2":"bet","s1":26,"s2":35,"time":"12:00 PM"},{"t1":"stout","t2":"augs","s1":36,"s2":32,"time":"12:45 PM"},{"t1":"stout","t2":"con","s1":6,"s2":14,"time":"2:15 PM"},{"t1":"stout","t2":"aug","s1":33,"s2":8,"time":"3:45 PM"},{"t1":"aug","t2":"gus","s1":51,"s2":8},{"t1":"aug","t2":"bet","s1":36,"s2":22}]},
     {"label":"Championship Tournament","date":"2025-04-26","where":"TCO Performance Center, Eagan, Minn.","games":[{"t1":"stout","t2":"augs","s1":41,"s2":36,"time":"1:00 PM","note":"Round 1"},{"t1":"stout","t2":"aug","s1":34,"s2":31,"time":"2:00 PM","note":"Round 2"},{"t1":"stout","t2":"con","res":"W","time":"4:00 PM","note":"Semifinals (score not listed)"},{"t1":"stout","t2":"augs","s1":41,"s2":42,"time":"6:00 PM","note":"Championship"},{"t1":"stout","t2":"augs","s1":46,"s2":31,"time":"7:00 PM","note":"Championship"}]}
   ]
 };
@@ -156,6 +156,8 @@ MWCFL.awards = {
 MWCFL.news = [
   { title: "Congratulations to the College of St. Benedict for winning the 2026 Midwest College Women's Flag Championship Tournament",
     source: "Minnesota Vikings", url: "https://www.vikings.com/community/youth-football/girls-flag/collegiate-womens-flag", tag: "League" },
+  { title: "Buslee's One-Handed Catch Lifts CSB Flag Football to MWCFL Title",
+    source: "Saint Benedict Athletics", url: "https://gobennies.com/news/2026/4/25/in-historic-year-saint-benedict-wins-midwest-womens-flag-football-league-championship.aspx", tag: "Team News", team: "sb", date: "2026-04-25" },
   { title: "Blue Devils Win Inaugural Midwest College Women's Flag Football League Championship",
     source: "UW-Stout Athletics", url: "https://stoutbluedevils.com/news/2025/4/29/blue-devils-win-inaugural-midwest-college-womens-flag-football-league-championship.aspx", tag: "Team News", team: "stout", date: "2025-04-29" },
   { title: "Flag football leagues coming to Minnesota, with Vikings investing in high school girls, colleges",
