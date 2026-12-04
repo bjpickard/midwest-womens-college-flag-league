@@ -280,9 +280,12 @@
         if (!ro.list.length) h += '<div class="empty"><b>Roster not yet available.</b></div>';
         else {
           var hasPos = ro.list.some(function (p) { return p.pos; }), hasYr = ro.list.some(function (p) { return p.year; }), hasHt = ro.list.some(function (p) { return p.hometown; });
+          var rn = ((D.rosterNote || {})[SEASON] || {})[id], rs = ((D.rosterSource || {})[SEASON] || {})[id];
+          if (!ro.derived && rn) h += '<div class="note">' + esc(rn) + "</div>";
           if (ro.derived) h += '<div class="note">This list shows players who appear in the box scores on file for ' + SEASON + ". It is not a complete team roster.</div>";
           h += '<div class="table-wrap"><table><thead><tr><th class="rank">No.</th><th class="l">Name</th>' + (hasPos ? "<th>Pos.</th>" : "") + (hasYr ? "<th>Year</th>" : "") + (hasHt ? '<th class="l">Hometown</th>' : "") + "</tr></thead><tbody>" +
             ro.list.map(function (p) { return "<tr><td class='rank'>" + esc(p.no == null ? "" : p.no) + "</td><td class='l team'>" + esc(p.name) + "</td>" + (hasPos ? "<td>" + esc(p.pos || "") + "</td>" : "") + (hasYr ? "<td>" + esc(p.year || "") + "</td>" : "") + (hasHt ? "<td class='l'>" + esc(p.hometown || "") + "</td>" : "") + "</tr>"; }).join("") + "</tbody></table></div>";
+          if (!ro.derived && rs) h += '<p class="muted">Source: <a href="' + esc(rs) + '" rel="noopener" target="_blank">team roster page</a></p>';
         }
       }
       $("#tabbody", el).innerHTML = h;
@@ -343,7 +346,7 @@
   /* ---------- awards ---------- */
   function renderAwards(el) {
     var a = D.awards || {}, h = "";
-    h += '<h2 id="champions">Tournament Champions</h2><ul class="tl">' + (a.champions || []).map(function (c) { return "<li><b>" + c.year + "</b><span><strong>" + esc(c.team) + "</strong><br><span class='muted'>" + esc(c.note || "") + "</span>" + (c.photo ? "<img class='champ' loading='lazy' src='" + esc(c.photo) + "' alt='" + esc(c.photoAlt || c.team) + "'>" : "") + "</span></li>"; }).join("") + "</ul>";
+    h += '<h2 id="champions">Tournament Champions</h2><ul class="tl">' + (a.champions || []).map(function (c) { return "<li><b>" + c.year + "</b><span><strong>" + esc(c.team) + "</strong><br><span class='muted'>" + esc(c.note || "") + "</span>" + (c.photo ? "<img class='champ' loading='lazy' src='" + esc(c.photo) + "' alt='" + esc(c.photoAlt || c.team) + "'>" + (c.photoCredit ? "<span class='muted' style='display:block;font-size:.85rem'>" + esc(c.photoCredit) + "</span>" : "") : "") + "</span></li>"; }).join("") + "</ul>";
     (a.allLeague || []).forEach(function (c) {
       h += '<h2 id="all-league">' + esc(c.label) + "</h2>";
       if (c.players && c.players.length) h += '<div class="table-wrap"><table><thead><tr><th class="l">Name</th><th class="l">School</th><th>No.</th><th>Pos.</th><th>Year</th><th class="l">Hometown</th></tr></thead><tbody>' + c.players.map(function (p) { return "<tr><td class='l team'>" + esc(p.first + " " + p.last) + "</td><td class='l'>" + esc(tn(p.team)) + "</td><td>" + esc(p.no) + "</td><td>" + esc(p.pos) + "</td><td>" + esc(p.year || "\u2014") + "</td><td class='l'>" + esc(p.hometown || "\u2014") + "</td></tr>"; }).join("") + "</tbody></table></div>";

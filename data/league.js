@@ -124,7 +124,7 @@ MWCFL.stats = { passing: [], receiving: [], rushing: [], defense: [] };
 /* Awards */
 MWCFL.awards = {
   champions: [
-    { year: 2026, team: "College of St. Benedict", photo: "assets/champ-2026-saint-benedict.jpg", photoAlt: "The College of Saint Benedict team kneeling and standing around the 2026 MWCFL championship trophy at TCO Stadium", note: "Winner, 2026 Midwest College Women's Flag Championship Tournament (April 25, 2026, TCO Stadium)" },
+    { year: 2026, team: "College of St. Benedict", photo: "assets/champ-2026-saint-benedict.jpg", photoCredit: "Photo: Jadahi Ceron, SJU Athletics", photoAlt: "The College of Saint Benedict team kneeling and standing around the 2026 MWCFL championship trophy at TCO Stadium", note: "Winner, 2026 Midwest College Women's Flag Championship Tournament (April 25, 2026, TCO Stadium)" },
     { year: 2025, team: "UW-Stout", photo: "assets/champ-2025-uw-stout.jpg", photoAlt: "The UW-Stout team and coaches around the 2025 championship trophy at TCO Stadium", note: "Winner, 2025 Midwest College Women's Flag League Championship (April 26, 2025, Eagan, Minn.)" }
   ],
   allLeague: [
@@ -170,7 +170,7 @@ MWCFL.news = [
 
 /* Gallery: { src:"assets/gallery/photo1.jpg", caption:"", credit:"" } */
 MWCFL.gallery = [
-  { src: "assets/champ-2026-saint-benedict.jpg", caption: "College of Saint Benedict, 2026 league champions", alt: "The College of Saint Benedict team around the 2026 MWCFL championship trophy" },
+  { src: "assets/champ-2026-saint-benedict.jpg", caption: "College of Saint Benedict, 2026 league champions", credit: "Jadahi Ceron, SJU Athletics", alt: "The College of Saint Benedict team around the 2026 MWCFL championship trophy" },
   { src: "assets/champ-2025-uw-stout.jpg", caption: "UW-Stout, 2025 league champions", alt: "The UW-Stout team and coaches around the 2025 championship trophy" }
 ];
 
