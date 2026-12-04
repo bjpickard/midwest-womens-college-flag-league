@@ -3,8 +3,8 @@
   --purple:#4b1a95; --purple-d:#2b0f5c; --purple-l:#7a4fd0; --lav:#efe9fb;
   --black:#0c0812; --ink:#1a1424; --muted:#6a6377; --line:#e3dff0; --white:#fff;
   --nav-h:72px; --radius:12px;
-  --head:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
-  --body:"Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --head:"All-ProSans","Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"All-ProSans","Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 16px)}
@@ -184,3 +184,10 @@ table.mid td.lbl{color:var(--muted);font-weight:600}
 .card.dark .champ{max-width:100%;margin:14px 0 0}
 .lead-tbl{margin-bottom:8px}
 .sheet h2[id]{scroll-margin-top:110px}
+
+.badge img{border-radius:0;background:transparent;object-fit:contain;padding:2px}
+.badge:has(img){background:transparent}
+.team-hero .badge:has(img),.sb .tm .badge:has(img){background:#fff;border-radius:12px;padding:4px}
+.team-photo{display:block;width:100%;max-height:360px;object-fit:cover;object-position:center 30%;border-radius:12px;margin:14px 0 6px}
+.badge{overflow:hidden;font-size:.95rem}
+.team-hero .badge{font-size:1.3rem}
