@@ -1,0 +1,179 @@
+/* ==========================================================================
+   MWCFL — LEAGUE DATA  (edit this file; every page reads from it)
+   Only add confirmed facts. Standings, team records and the home page
+   calculate automatically from game scores.
+   ========================================================================== */
+window.MWCFL = window.MWCFL || {};
+
+MWCFL.season = { year: 2027, label: "2027 Season" };
+
+/* "draft" shows a "Draft schedule - subject to change" banner. Set to "final" when confirmed. */
+MWCFL.scheduleStatus = "draft";
+
+/* Teams (alphabetical). program: "Club" or "Varsity". logo: optional path e.g. "assets/teams/bethel.png". site: team athletics/club page (shown as "Team site") */
+MWCFL.teams = [
+  { id: "aug", name: "Augsburg", program: "Club", site: "https://athletics.augsburg.edu/sports/flagfootball" },
+  { id: "augs", name: "Augustana", program: "Club", site: "https://www.augie.edu/student-affairs/recreational-services/club-sports/womens-flag-football" },
+  { id: "bet", name: "Bethel", program: "Club" },
+  { id: "con", name: "Concordia", program: "Club", site: "https://concordiamn.prestosports.com/sports/flagfball/index" },
+  { id: "gus", name: "Gustavus", program: "Club", site: "https://gogusties.com/sports/womens-flag-football" },
+  { id: "ham", name: "Hamline", program: "Club" },
+  { id: "nw", name: "Northwestern", program: "Club" },
+  { id: "sb", name: "Saint Benedict", program: "Varsity", site: "https://gobennies.com/sports/flagfootball" },
+  { id: "sc", name: "St. Catherine", program: "Varsity", site: "https://stkatesathletics.com/sports/flag-football" },
+  { id: "so", name: "St. Olaf", program: "Club" },
+  { id: "sw", name: "SW Minnesota State", program: "Club" },
+  { id: "uwrf", name: "UW-River Falls", program: "Club" },
+  { id: "stout", name: "UW-Stout", program: "Varsity", site: "https://stoutbluedevils.com/sports/flag" }
+];
+
+/* Key dates */
+MWCFL.keyDates = [
+  { date: "2027-04-03", title: "Regular-season date 1" },
+  { date: "2027-04-10", title: "Regular-season date 2" },
+  { date: "2027-04-17", title: "Regular-season date 3" },
+  { date: "2027-04-24", title: "Championship Tournament", where: "TCO Stadium (seeds 1-8)" }
+];
+
+/* Hosts by date (site number -> host team id) */
+MWCFL.hosts = {
+  "2027-04-03": { "Saint Benedict": 1, "UW-Stout": 2 },
+  "2027-04-10": { "Northwestern": 1, "UW-River Falls": 2 },
+  "2027-04-17": { "Gustavus": 1, "St. Olaf": 2 }
+};
+
+/* 2027 games. t1/t2 = the two teams (listed as in the league schedule), s1/s2 = scores (add when final).
+   type: omit for Saturday league games. site = host name, field = 1 or 2.
+   To enter a result: add s1:12, s2:6 (and ot:true if overtime).  */
+MWCFL.games = [
+  {"date":"2027-04-03","time":"10:00 AM","site":"Saint Benedict","field":1,"t1":"aug","t2":"con"},
+  {"date":"2027-04-03","time":"10:00 AM","site":"Saint Benedict","field":2,"t1":"gus","t2":"sb"},
+  {"date":"2027-04-03","time":"12:00 PM","site":"Saint Benedict","field":1,"t1":"augs","t2":"sb"},
+  {"date":"2027-04-03","time":"12:00 PM","site":"Saint Benedict","field":2,"t1":"con","t2":"sw"},
+  {"date":"2027-04-03","time":"2:00 PM","site":"Saint Benedict","field":1,"t1":"aug","t2":"augs"},
+  {"date":"2027-04-03","time":"2:00 PM","site":"Saint Benedict","field":2,"t1":"gus","t2":"sw"},
+  {"date":"2027-04-03","time":"10:00 AM","site":"UW-Stout","field":1,"t1":"bet","t2":"so"},
+  {"date":"2027-04-03","time":"10:00 AM","site":"UW-Stout","field":2,"t1":"ham","t2":"stout"},
+  {"date":"2027-04-03","time":"12:00 PM","site":"UW-Stout","field":1,"t1":"bet","t2":"stout"},
+  {"date":"2027-04-03","time":"12:00 PM","site":"UW-Stout","field":2,"t1":"nw","t2":"sc"},
+  {"date":"2027-04-03","time":"2:00 PM","site":"UW-Stout","field":1,"t1":"ham","t2":"nw"},
+  {"date":"2027-04-03","time":"2:00 PM","site":"UW-Stout","field":2,"t1":"sc","t2":"so"},
+  {"date":"2027-04-10","time":"10:00 AM","site":"Northwestern","field":1,"t1":"con","t2":"ham"},
+  {"date":"2027-04-10","time":"12:00 PM","site":"Northwestern","field":1,"t1":"aug","t2":"nw"},
+  {"date":"2027-04-10","time":"12:00 PM","site":"Northwestern","field":2,"t1":"augs","t2":"ham"},
+  {"date":"2027-04-10","time":"2:00 PM","site":"Northwestern","field":1,"t1":"aug","t2":"sw"},
+  {"date":"2027-04-10","time":"2:00 PM","site":"Northwestern","field":2,"t1":"bet","t2":"con"},
+  {"date":"2027-04-10","time":"4:00 PM","site":"Northwestern","field":1,"t1":"augs","t2":"sw"},
+  {"date":"2027-04-10","time":"4:00 PM","site":"Northwestern","field":2,"t1":"bet","t2":"nw"},
+  {"date":"2027-04-10","time":"10:00 AM","site":"UW-River Falls","field":1,"t1":"gus","t2":"stout"},
+  {"date":"2027-04-10","time":"10:00 AM","site":"UW-River Falls","field":2,"t1":"so","t2":"uwrf"},
+  {"date":"2027-04-10","time":"12:00 PM","site":"UW-River Falls","field":1,"t1":"gus","t2":"so"},
+  {"date":"2027-04-10","time":"12:00 PM","site":"UW-River Falls","field":2,"t1":"sb","t2":"sc"},
+  {"date":"2027-04-10","time":"2:00 PM","site":"UW-River Falls","field":1,"t1":"sb","t2":"stout"},
+  {"date":"2027-04-10","time":"2:00 PM","site":"UW-River Falls","field":2,"t1":"sc","t2":"uwrf"},
+  {"date":"2027-04-17","time":"10:00 AM","site":"Gustavus","field":1,"t1":"con","t2":"sb"},
+  {"date":"2027-04-17","time":"10:00 AM","site":"Gustavus","field":2,"t1":"nw","t2":"sw"},
+  {"date":"2027-04-17","time":"12:00 PM","site":"Gustavus","field":1,"t1":"augs","t2":"gus"},
+  {"date":"2027-04-17","time":"12:00 PM","site":"Gustavus","field":2,"t1":"sb","t2":"sw"},
+  {"date":"2027-04-17","time":"2:00 PM","site":"Gustavus","field":1,"t1":"augs","t2":"con"},
+  {"date":"2027-04-17","time":"2:00 PM","site":"Gustavus","field":2,"t1":"gus","t2":"nw"},
+  {"date":"2027-04-17","time":"10:00 AM","site":"St. Olaf","field":1,"t1":"aug","t2":"so"},
+  {"date":"2027-04-17","time":"10:00 AM","site":"St. Olaf","field":2,"t1":"bet","t2":"uwrf"},
+  {"date":"2027-04-17","time":"12:00 PM","site":"St. Olaf","field":1,"t1":"bet","t2":"sc"},
+  {"date":"2027-04-17","time":"12:00 PM","site":"St. Olaf","field":2,"t1":"ham","t2":"so"},
+  {"date":"2027-04-17","time":"2:00 PM","site":"St. Olaf","field":1,"t1":"aug","t2":"stout"},
+  {"date":"2027-04-17","time":"2:00 PM","site":"St. Olaf","field":2,"t1":"ham","t2":"uwrf"},
+  {"date":"2027-04-17","time":"4:00 PM","site":"St. Olaf","field":1,"t1":"sc","t2":"stout"}
+];
+
+/* Archive of past seasons (shown with ?season=2026 on Standings and Schedule). */
+MWCFL.archive = {
+  2026: {
+    standingsOrder: ["con","sb","so","bet","stout","augs","gus","nw","aug"],
+    weeks: [
+      { label: "Week 1", date: "2026-04-11", host: "sb", games: [{"t1":"con","t2":"bet","s1":20,"s2":18},{"t1":"augs","t2":"so","s1":14,"s2":30},{"t1":"nw","t2":"bet","s1":7,"s2":25},{"t1":"aug","t2":"augs","s1":12,"s2":40},{"t1":"bet","t2":"so","s1":0,"s2":12},{"t1":"gus","t2":"sb","s1":12,"s2":39},{"t1":"sb","t2":"con","s1":13,"s2":6},{"t1":"sb","t2":"aug","s1":26,"s2":7},{"t1":"stout","t2":"con","s1":25,"s2":32},{"t1":"aug","t2":"nw","s1":6,"s2":24},{"t1":"gus","t2":"stout","s1":6,"s2":19},{"t1":"augs","t2":"stout","s1":40,"s2":46,"ot":true},{"t1":"so","t2":"gus","s1":32,"s2":0}] },
+      { label: "Week 2", date: "2026-04-18", host: "nw", games: [{"t1":"aug","t2":"bet","s1":0,"s2":38},{"t1":"augs","t2":"sb","s1":27,"s2":25},{"t1":"bet","t2":"augs","s1":33,"s2":31},{"t1":"augs","t2":"con","s1":18,"s2":41},{"t1":"so","t2":"aug","s1":38,"s2":0},{"t1":"nw","t2":"gus","s1":12,"s2":36},{"t1":"nw","t2":"so","s1":7,"s2":20},{"t1":"gus","t2":"aug","s1":32,"s2":0},{"t1":"nw","t2":"sb","s1":0,"s2":40},{"t1":"con","t2":"nw","s1":45,"s2":0},{"t1":"sb","t2":"stout","s1":20,"s2":13},{"t1":"con","t2":"gus","s1":41,"s2":0},{"t1":"stout","t2":"so","s1":24,"s2":19},{"t1":"bet","t2":"stout","s1":26,"s2":6}] }
+    ]
+  }
+};
+
+/* 2025 (first season): standings are W-L as published; game results are UW-Stout's games only for now. */
+MWCFL.archive[2025] = {
+  partial: "Results shown are UW-Stout's games only. The complete 2025 results will be added.",
+  standings: [
+      {"id":"aug","w":5,"l":1},
+      {"id":"bet","w":4,"l":2},
+      {"id":"con","w":4,"l":2},
+      {"id":"stout","w":4,"l":2},
+      {"id":"augs","w":3,"l":3},
+      {"id":"nw","w":1,"l":5},
+      {"id":"gus","w":0,"l":6}
+  ],
+  weeks: [
+    {"label":"Jamboree 1","date":"2025-04-05","host":"nw","where":"Reynolds Field, St. Paul, Minn.","games":[{"t1":"stout","t2":"nw","s1":42,"s2":8,"time":"12:00 PM"},{"t1":"stout","t2":"gus","s1":61,"s2":0,"time":"1:30 PM"}]},
+    {"label":"Jamboree 2","date":"2025-04-12","host":"stout","where":"Williams Stadium, Menomonie, Wis.","games":[{"t1":"stout","t2":"bet","s1":26,"s2":35,"time":"12:00 PM"},{"t1":"stout","t2":"augs","s1":36,"s2":32,"time":"12:45 PM"},{"t1":"stout","t2":"con","s1":6,"s2":14,"time":"2:15 PM"},{"t1":"stout","t2":"aug","s1":33,"s2":8,"time":"3:45 PM"}]},
+    {"label":"Championship Tournament","date":"2025-04-26","where":"TCO Performance Center, Eagan, Minn.","games":[{"t1":"stout","t2":"augs","s1":41,"s2":36,"time":"1:00 PM","note":"Round 1"},{"t1":"stout","t2":"aug","s1":34,"s2":31,"time":"2:00 PM","note":"Round 2"},{"t1":"stout","t2":"con","res":"W","time":"4:00 PM","note":"Semifinals (score not listed)"},{"t1":"stout","t2":"augs","s1":41,"s2":42,"time":"6:00 PM","note":"Championship"},{"t1":"stout","t2":"augs","s1":46,"s2":31,"time":"7:00 PM","note":"Championship"}]}
+  ]
+};
+
+/* Stat leaders — one row per player per category. */
+MWCFL.statCategories = {
+  passing:   { label: "Passing",   cols: [["gp","GP"],["comp","Comp"],["att","Att"],["yds","Yds"],["td","TD"],["int","Int"]] },
+  receiving: { label: "Receiving", cols: [["gp","GP"],["rec","Rec"],["yds","Yds"],["td","TD"]] },
+  rushing:   { label: "Rushing",   cols: [["gp","GP"],["att","Att"],["yds","Yds"],["td","TD"]] },
+  defense:   { label: "Defense",   cols: [["gp","GP"],["flags","Flag Pulls"],["sacks","Sacks"],["int","Int"]] }
+};
+/* Example row: { player:"First Last", team:"sb", gp:3, comp:20, att:30, yds:210, td:3, int:1 } */
+MWCFL.stats = { passing: [], receiving: [], rushing: [], defense: [] };
+
+/* Awards */
+MWCFL.awards = {
+  champions: [
+    { year: 2026, team: "College of St. Benedict", note: "Winner, 2026 Midwest College Women's Flag Championship Tournament (April 25, 2026, TCO Stadium)" },
+    { year: 2025, team: "UW-Stout", note: "Winner, 2025 Midwest College Women's Flag League Championship (April 26, 2025, Eagan, Minn.)" }
+  ],
+  allLeague: [
+    { year: 2026, label: "2026 College Women's Flag All-League Team",
+      url: "https://static.clubs.nfl.com/image/upload/vikings/euoojvdyjpvyubrje2pu.pdf",
+      players: [
+        {"first":"Drew","last":"Buslee","team":"sb","no":"14","pos":"WR/S","year":"Sophomore","hometown":"Eagan, MN"},
+        {"first":"Avary","last":"White","team":"sb","no":"25","pos":"C/S","year":"First Year","hometown":"Stillwater, MN"},
+        {"first":"Lily","last":"Ryan","team":"sb","no":"21","pos":"WR/CB","year":"First Year","hometown":"Mounds View, MN"},
+        {"first":"Nora","last":"Schmidt","team":"sb","no":"11","pos":"QB/LB","year":"First Year","hometown":"Mounds View, MN"},
+        {"first":"Ashlyn","last":"Thompson","team":"con","no":"1","pos":"QB","year":"Senior","hometown":"Thatcher, AZ"},
+        {"first":"Emily","last":"Larsen","team":"con","no":"7","pos":"DB","year":"Senior","hometown":"West Fargo, ND"},
+        {"first":"Emma","last":"Sheflo","team":"con","no":"19","pos":"WR","year":"Junior","hometown":"Brainerd, MN"},
+        {"first":"Mya","last":"Karsten","team":"so","no":"25","pos":"QB","year":"First Year","hometown":"Fridley, MN"},
+        {"first":"Joy","last":"Brandenstein","team":"so","no":"11","pos":"CB","year":"Junior","hometown":"Shoreline, WA"},
+        {"first":"Claire","last":"Olson","team":"stout","no":"13","pos":"DB/WR","year":"Junior","hometown":""},
+        {"first":"Rosella","last":"Wille","team":"stout","no":"22","pos":"WR","year":"Senior","hometown":"Stewartville, MN"},
+        {"first":"Alaina","last":"Bonacquista","team":"bet","no":"33","pos":"WR","year":"Senior","hometown":"Cannon Falls, MN"},
+        {"first":"Brooklyn","last":"Sturm","team":"augs","no":"1","pos":"QB","year":"Sophomore","hometown":"Sanborn, MN"},
+        {"first":"Abby","last":"Rathmann","team":"gus","no":"25","pos":"C,QB","year":"","hometown":""},
+        {"first":"Maddie","last":"Strole","team":"nw","no":"13","pos":"WR","year":"First Year","hometown":"Saint Paul, MN"}
+      ] }
+  ],
+  /* { week:"Week 1", player:"", team:"sb", award:"Offensive Player of the Week" } */
+  playerOfWeek: []
+};
+
+/* News / links (newest first). date optional. */
+MWCFL.news = [
+  { title: "Congratulations to the College of St. Benedict for winning the 2026 Midwest College Women's Flag Championship Tournament",
+    source: "Minnesota Vikings", url: "https://www.vikings.com/community/youth-football/girls-flag/collegiate-womens-flag", tag: "League" },
+  { title: "Flag football leagues coming to Minnesota, with Vikings investing in high school girls, colleges",
+    source: "Star Tribune", url: "https://www.startribune.com/minnesota-vikings-flag-football-leagues-girls-women/601230282", tag: "Media" },
+  { title: "Minnesota Vikings and NFL team up with 6 NCAA schools for new women's flag football league",
+    source: "USA Today High School Sports", url: "https://www.usatodayhss.com/story/sports/high-school/flag-football/2025/03/03/minnesota-vikings-nfl-ncaa-schools-new-flag-football-league/81168486007/", tag: "Media", date: "2025-03-03" },
+  { title: "Women's flag football grows on college campuses, from startup clubs to varsity teams with NFL boost",
+    source: "AP News", url: "https://apnews.com/article/womens-college-flag-football-b34e0b3d48077bba281f732e71b77c8e", tag: "Media" },
+  { title: "Minnesota Vikings, NFL help launch collegiate women's flag football league",
+    source: "CBS News Minnesota", url: "https://www.cbsnews.com/minnesota/news/minnesota-vikings-nfl-launch-womens-flag-football-league/", tag: "Media" }
+];
+
+/* Gallery: { src:"assets/gallery/photo1.jpg", caption:"", credit:"" } */
+MWCFL.gallery = [];
+
+MWCFL.links = {
+  vikingsPage: "https://www.vikings.com/community/youth-football/girls-flag/collegiate-womens-flag"
+};
