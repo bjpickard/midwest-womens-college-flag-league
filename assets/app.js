@@ -344,9 +344,13 @@
   }
 
   /* ---------- awards ---------- */
-  function renderAwards(el) {
+  function renderChampions(el) {
     var a = D.awards || {}, h = "";
     h += '<h2 id="champions">Tournament Champions</h2><ul class="tl">' + (a.champions || []).map(function (c) { return "<li><b>" + c.year + "</b><span><strong>" + esc(c.team) + "</strong><br><span class='muted'>" + esc(c.note || "") + "</span>" + (c.photo ? "<img class='champ' loading='lazy' src='" + esc(c.photo) + "' alt='" + esc(c.photoAlt || c.team) + "'>" + (c.photoCredit ? "<span class='muted' style='display:block;font-size:.85rem'>" + esc(c.photoCredit) + "</span>" : "") : "") + "</span></li>"; }).join("") + "</ul>";
+    el.innerHTML = h;
+  }
+  function renderAwards(el) {
+    var a = D.awards || {}, h = "";
     (a.allLeague || []).forEach(function (c) {
       h += '<h2 id="all-league">' + esc(c.label) + "</h2>";
       if (c.players && c.players.length) h += '<div class="table-wrap"><table><thead><tr><th class="l">Name</th><th class="l">School</th><th>No.</th><th>Pos.</th><th>Year</th><th class="l">Hometown</th></tr></thead><tbody>' + c.players.map(function (p) { return "<tr><td class='l team'>" + esc(p.first + " " + p.last) + "</td><td class='l'>" + esc(tn(p.team)) + "</td><td>" + esc(p.no) + "</td><td>" + esc(p.pos) + "</td><td>" + esc(p.year || "\u2014") + "</td><td class='l'>" + esc(p.hometown || "\u2014") + "</td></tr>"; }).join("") + "</tbody></table></div>";
@@ -376,7 +380,7 @@
     tick(); setInterval(tick, 30000);
   }
 
-  var R = { keydates: renderKeyDates, standings: renderStandings, ministandings: renderMiniStandings, schedule: renderSchedule, upcoming: renderUpcoming, stats: renderStats, teams: renderTeams, news: renderNews, awards: renderAwards, gallery: renderGallery, count: renderCount, team: renderTeam, game: renderGame };
+  var R = { keydates: renderKeyDates, standings: renderStandings, ministandings: renderMiniStandings, schedule: renderSchedule, upcoming: renderUpcoming, stats: renderStats, teams: renderTeams, news: renderNews, awards: renderAwards, champions: renderChampions, gallery: renderGallery, count: renderCount, team: renderTeam, game: renderGame };
   $$("[data-render]").forEach(function (el) { var f = R[el.getAttribute("data-render")]; if (f) f(el); });
   var yr = $("#yr"); if (yr) yr.textContent = new Date().getFullYear();
   var mb = $(".menu-btn"), nav = $("#nav");

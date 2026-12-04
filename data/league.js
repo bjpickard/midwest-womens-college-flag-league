@@ -159,7 +159,7 @@ MWCFL.news = [
   { title: "Blue Devils Win Inaugural Midwest College Women's Flag Football League Championship",
     source: "UW-Stout Athletics", url: "https://stoutbluedevils.com/news/2025/4/29/blue-devils-win-inaugural-midwest-college-womens-flag-football-league-championship.aspx", tag: "Team News", team: "stout", date: "2025-04-29" },
   { title: "Flag football leagues coming to Minnesota, with Vikings investing in high school girls, colleges",
-    source: "Star Tribune", url: "https://www.startribune.com/minnesota-vikings-flag-football-leagues-girls-women/601230282", tag: "Media" },
+    source: "Star Tribune", url: "https://varsity.startribune.com/minnesota-vikings-flag-football-leagues-girls-women/601230282", tag: "Media", date: "2025-03-03" },
   { title: "Minnesota Vikings and NFL team up with 6 NCAA schools for new women's flag football league",
     source: "USA Today High School Sports", url: "https://www.usatodayhss.com/story/sports/high-school/flag-football/2025/03/03/minnesota-vikings-nfl-ncaa-schools-new-flag-football-league/81168486007/", tag: "Media", date: "2025-03-03" },
   { title: "Women's flag football grows on college campuses, from startup clubs to varsity teams with NFL boost",
