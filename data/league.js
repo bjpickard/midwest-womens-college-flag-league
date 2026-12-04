@@ -12,19 +12,19 @@ MWCFL.scheduleStatus = "draft";
 
 /* Teams (alphabetical). program: "Club" or "Varsity". logo: optional path e.g. "assets/teams/bethel.png". site: team athletics/club page (shown as "Team site") */
 MWCFL.teams = [
-  { id: "aug", name: "Augsburg", program: "Club", site: "https://athletics.augsburg.edu/sports/flagfootball" },
-  { id: "augs", name: "Augustana", program: "Club", site: "https://www.augie.edu/student-affairs/recreational-services/club-sports/womens-flag-football" },
-  { id: "bet", name: "Bethel", program: "Club" },
-  { id: "con", name: "Concordia", program: "Club", site: "https://concordiamn.prestosports.com/sports/flagfball/index" },
-  { id: "gus", name: "Gustavus", program: "Club", site: "https://gogusties.com/sports/womens-flag-football" },
-  { id: "ham", name: "Hamline", program: "Club" },
-  { id: "nw", name: "Northwestern", program: "Club" },
-  { id: "sb", name: "Saint Benedict", program: "Varsity", site: "https://gobennies.com/sports/flagfootball" },
-  { id: "sc", name: "St. Catherine", program: "Varsity", site: "https://stkatesathletics.com/sports/flag-football" },
-  { id: "so", name: "St. Olaf", program: "Club" },
-  { id: "sw", name: "SW Minnesota State", program: "Club" },
-  { id: "uwrf", name: "UW-River Falls", program: "Club" },
-  { id: "stout", name: "UW-Stout", program: "Varsity", site: "https://stoutbluedevils.com/sports/flag" }
+  { id: "aug", abbr: "AUG", name: "Augsburg", program: "Club", site: "https://athletics.augsburg.edu/sports/flagfootball" },
+  { id: "augs", abbr: "AUS", name: "Augustana", program: "Club", site: "https://www.augie.edu/student-affairs/recreational-services/club-sports/womens-flag-football" },
+  { id: "bet", abbr: "BU", name: "Bethel", program: "Club" },
+  { id: "con", abbr: "CC", name: "Concordia", program: "Club", site: "https://concordiamn.prestosports.com/sports/flagfball/index" },
+  { id: "gus", abbr: "GAC", name: "Gustavus", program: "Club", site: "https://gogusties.com/sports/womens-flag-football" },
+  { id: "ham", abbr: "HU", name: "Hamline", program: "Club" },
+  { id: "nw", abbr: "UNW", name: "Northwestern", program: "Club" },
+  { id: "sb", abbr: "CSB", name: "Saint Benedict", program: "Varsity", site: "https://gobennies.com/sports/flagfootball" },
+  { id: "sc", abbr: "SCU", name: "St. Catherine", program: "Varsity", site: "https://stkatesathletics.com/sports/flag-football" },
+  { id: "so", abbr: "STO", name: "St. Olaf", program: "Club" },
+  { id: "sw", abbr: "SMSU", name: "SW Minnesota State", program: "Club" },
+  { id: "uwrf", abbr: "UWRF", name: "UW-River Falls", program: "Club" },
+  { id: "stout", abbr: "UWS", name: "UW-Stout", program: "Varsity", site: "https://stoutbluedevils.com/sports/flag" }
 ];
 
 /* Key dates */
@@ -116,21 +116,16 @@ MWCFL.archive[2025] = {
   ]
 };
 
-/* Stat leaders — one row per player per category. */
-MWCFL.statCategories = {
-  passing:   { label: "Passing",   cols: [["gp","GP"],["comp","Comp"],["att","Att"],["yds","Yds"],["td","TD"],["int","Int"]] },
-  receiving: { label: "Receiving", cols: [["gp","GP"],["rec","Rec"],["yds","Yds"],["td","TD"]] },
-  rushing:   { label: "Rushing",   cols: [["gp","GP"],["att","Att"],["yds","Yds"],["td","TD"]] },
-  defense:   { label: "Defense",   cols: [["gp","GP"],["flags","Flag Pulls"],["sacks","Sacks"],["int","Int"]] }
-};
-/* Example row: { player:"First Last", team:"sb", gp:3, comp:20, att:30, yds:210, td:3, int:1 } */
+/* Stat leaders are computed automatically from the box scores in data/boxscores.js.
+   To override a season's leaders by hand (2027 only), fill rows here, e.g.
+   passing: [{ player:"First Last", team:"sb", gp:3, comp:20, att:30, pct:"66.7%", yds:210, ypg:"70.0", td:3, int:1 }] */
 MWCFL.stats = { passing: [], receiving: [], rushing: [], defense: [] };
 
 /* Awards */
 MWCFL.awards = {
   champions: [
-    { year: 2026, team: "College of St. Benedict", note: "Winner, 2026 Midwest College Women's Flag Championship Tournament (April 25, 2026, TCO Stadium)" },
-    { year: 2025, team: "UW-Stout", note: "Winner, 2025 Midwest College Women's Flag League Championship (April 26, 2025, Eagan, Minn.)" }
+    { year: 2026, team: "College of St. Benedict", photo: "assets/champ-2026-saint-benedict.jpg", photoAlt: "The College of Saint Benedict team kneeling and standing around the 2026 MWCFL championship trophy at TCO Stadium", note: "Winner, 2026 Midwest College Women's Flag Championship Tournament (April 25, 2026, TCO Stadium)" },
+    { year: 2025, team: "UW-Stout", photo: "assets/champ-2025-uw-stout.jpg", photoAlt: "The UW-Stout team and coaches around the 2025 championship trophy at TCO Stadium", note: "Winner, 2025 Midwest College Women's Flag League Championship (April 26, 2025, Eagan, Minn.)" }
   ],
   allLeague: [
     { year: 2026, label: "2026 College Women's Flag All-League Team",
@@ -166,13 +161,16 @@ MWCFL.news = [
   { title: "Minnesota Vikings and NFL team up with 6 NCAA schools for new women's flag football league",
     source: "USA Today High School Sports", url: "https://www.usatodayhss.com/story/sports/high-school/flag-football/2025/03/03/minnesota-vikings-nfl-ncaa-schools-new-flag-football-league/81168486007/", tag: "Media", date: "2025-03-03" },
   { title: "Women's flag football grows on college campuses, from startup clubs to varsity teams with NFL boost",
-    source: "AP News", url: "https://apnews.com/article/womens-college-flag-football-b34e0b3d48077bba281f732e71b77c8e", tag: "Media" },
+    source: "AP News", url: "https://apnews.com/article/womens-college-flag-football-b34e0b3d48077bba281f732e71b77c8e", tag: "Media", date: "2025-04-21" },
   { title: "Minnesota Vikings, NFL help launch collegiate women's flag football league",
-    source: "CBS News Minnesota", url: "https://www.cbsnews.com/minnesota/news/minnesota-vikings-nfl-launch-womens-flag-football-league/", tag: "Media" }
+    source: "CBS News Minnesota", url: "https://www.cbsnews.com/minnesota/news/minnesota-vikings-nfl-launch-womens-flag-football-league/", tag: "Media", date: "2025-03-03" }
 ];
 
 /* Gallery: { src:"assets/gallery/photo1.jpg", caption:"", credit:"" } */
-MWCFL.gallery = [];
+MWCFL.gallery = [
+  { src: "assets/champ-2026-saint-benedict.jpg", caption: "College of Saint Benedict, 2026 league champions", alt: "The College of Saint Benedict team around the 2026 MWCFL championship trophy" },
+  { src: "assets/champ-2025-uw-stout.jpg", caption: "UW-Stout, 2025 league champions", alt: "The UW-Stout team and coaches around the 2025 championship trophy" }
+];
 
 MWCFL.links = {
   vikingsPage: "https://www.vikings.com/community/youth-football/girls-flag/collegiate-womens-flag"

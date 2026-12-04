@@ -8,13 +8,15 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function tn(id) { return byId[id] ? byId[id].name : (id || "TBA"); }
   function initials(n) { return n.replace(/[^A-Za-z\- ]/g, "").split(/[ \-]+/).filter(Boolean).map(function (w) { return w[0]; }).join("").slice(0, 3).toUpperCase(); }
-  function badge(t) { return '<span class="badge">' + (t.logo ? '<img src="' + esc(t.logo) + '" alt="">' : esc(initials(t.name))) + "</span>"; }
+  function badge(t) { return '<span class="badge">' + (t.logo ? '<img src="' + esc(t.logo) + '" alt="">' : esc(t.abbr || initials(t.name))) + "</span>"; }
   function pd(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
   var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   var MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   function fmt(s) { var d = pd(s); return DAYS[d.getDay()] + ", " + MON[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear(); }
   function fmtShort(s) { var d = pd(s); return MON[d.getMonth()].slice(0, 3) + " " + d.getDate(); }
   function done(g) { return g.s1 != null && g.s2 != null; }
+  var BOX = D.boxscores || {};
+  function fmtLong(s) { var d = pd(s); return MON[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear(); }
   var Q = new URLSearchParams(location.search), SEASON = String(Q.get("season") || "2027");
   if (SEASON !== "2027" && !(D.archive || {})[SEASON]) SEASON = "2027";
   var ARCH = (D.archive || {})[SEASON];
@@ -77,36 +79,54 @@
   }
 
   /* ---------- schedule ---------- */
+  function fin(g) { return done(g) || !!g.res; }
+  function teamLink(id, label) { return '<a href="team.html?team=' + esc(id) + (SEASON !== "2027" ? "&season=" + SEASON : "") + '">' + esc(label || tn(id)) + "</a>"; }
+  function boxLink(g) { return g.id && BOX[g.id] ? ' &middot; <a href="game.html?id=' + esc(g.id) + '">Box score</a>' : ""; }
   function gameHtml(g) {
-    var fin = done(g) || !!g.res, w1 = fin && g.s1 > g.s2, w2 = fin && g.s2 > g.s1;
-    var meta = (fin ? "Final" + (g.ot ? " (OT)" : "") : "Scheduled") + (g.field ? " &middot; Field " + g.field : "") + (g.note ? " &middot; " + esc(g.note) : "");
-    return '<div class="game"><div class="t time">' + esc(g.time || "") + '</div><div class="t a' + (w1 ? " w" : "") + '">' + esc(tn(g.t1)) + '</div><div class="sc">' + (done(g) ? g.s1 + " &ndash; " + g.s2 : g.res ? g.res : '<span class="vs">VS</span>') + '</div><div class="t' + (w2 ? " w" : "") + '">' + esc(tn(g.t2)) + "</div>" + '<div class="meta">' + meta + "</div></div>";
+    var f = fin(g), w1 = done(g) ? g.s1 > g.s2 : g.res === "W", w2 = done(g) ? g.s2 > g.s1 : g.res === "L";
+    var meta = (f ? "Final" + (g.ot ? " (OT)" : "") : "Scheduled") + (g.field ? " &middot; Field " + g.field : "") + (g.note ? " &middot; " + esc(g.note) : "") + boxLink(g);
+    return '<div class="game' + (f ? " fin" : "") + '"><div class="t time">' + esc(g.time || "") + '</div><div class="t a' + (w1 ? " w" : "") + '">' + teamLink(g.t1) + '</div><div class="sc">' + (done(g) ? g.s1 + " &ndash; " + g.s2 : g.res ? g.res : '<span class="vs">VS</span>') + '</div><div class="t' + (w2 ? " w" : "") + '">' + teamLink(g.t2) + "</div>" + '<div class="meta">' + meta + "</div></div>";
   }
   function timeKey(t) { var m = /(\d+):(\d+) (AM|PM)/.exec(t || ""); if (!m) return 0; var h = +m[1] % 12 + (m[3] === "PM" ? 12 : 0); return h * 60 + +m[2]; }
+  function pageUrl(page, changes) {
+    var u = new URL(page, location.href);
+    Q.forEach(function (v, k) { u.searchParams.set(k, v); });
+    Object.keys(changes).forEach(function (k) { if (changes[k]) u.searchParams.set(k, changes[k]); else u.searchParams.delete(k); });
+    return page + u.search;
+  }
   function renderSchedule(el) {
-    var team = Q.get("team") || "", tog = seasonToggle("schedule.html");
-    if (SEASON !== "2027" && ARCH) {
-      el.innerHTML = tog + (ARCH.partial ? '<div class="note">' + esc(ARCH.partial) + "</div>" : "") + ARCH.weeks.map(function (w) {
-        return '<div class="day"><h3>' + esc(w.label) + '</h3><span class="muted">' + (w.date ? fmt(w.date) : "") + (w.host ? " &middot; Hosted by " + esc(tn(w.host)) : "") + (w.where ? " &middot; " + esc(w.where) : "") + "</span></div>" + w.games.map(gameHtml).join("");
-      }).join("");
-      return;
-    }
-    var sel = '<div class="bar"><label>Team <select id="tsel"><option value="">All teams</option>' + teams.map(function (t) { return '<option value="' + t.id + '"' + (t.id === team ? " selected" : "") + ">" + esc(t.name) + "</option>"; }).join("") + "</select></label></div>";
-    var banner = D.scheduleStatus === "draft" ? '<div class="note"><b>Draft schedule.</b> Dates, sites and times are subject to change until the schedule is finalized.</div>' : "";
-    var list = games.filter(function (g) { return !team || g.t1 === team || g.t2 === team; });
-    list.sort(function (a, b) { return a.date.localeCompare(b.date) || String(a.site).localeCompare(String(b.site)) || timeKey(a.time) - timeKey(b.time) || (a.field || 0) - (b.field || 0); });
+    var team = Q.get("team") || "", show = Q.get("show") || "all", arch = SEASON !== "2027" && ARCH, tog = seasonToggle("schedule.html"), rows = [];
+    if (arch) ARCH.weeks.forEach(function (w) { w.games.forEach(function (g) { rows.push({ g: g, date: w.date, label: w.label, host: w.host, where: w.where }); }); });
+    else games.forEach(function (g) { rows.push({ g: g, date: g.date, site: g.site }); });
+    var inSeason = {}; rows.forEach(function (r) { inSeason[r.g.t1] = 1; inSeason[r.g.t2] = 1; });
+    var tl = rows.filter(function (r) { return !team || r.g.t1 === team || r.g.t2 === team; });
+    var nDone = tl.filter(function (r) { return fin(r.g); }).length;
+    var list = tl.filter(function (r) { return show === "all" || (show === "completed" ? fin(r.g) : !fin(r.g)); });
+    var chips = '<div class="tabs" role="group" aria-label="Game status">' + [["all", "All", tl.length], ["upcoming", "Upcoming", tl.length - nDone], ["completed", "Completed", nDone]].map(function (c) {
+      return '<a class="chip' + (c[0] === show ? " on" : "") + '" style="text-decoration:none" href="' + pageUrl("schedule.html", { show: c[0] === "all" ? "" : c[0] }) + '">' + c[1] + " (" + c[2] + ")</a>";
+    }).join("") + "</div>";
+    var sel = '<div class="bar"><label>Team <select id="tsel"><option value="">All teams</option>' + teams.filter(function (t) { return inSeason[t.id]; }).map(function (t) { return '<option value="' + t.id + '"' + (t.id === team ? " selected" : "") + ">" + esc(t.name) + "</option>"; }).join("") + "</select></label></div>";
+    var note = arch ? (ARCH.partial ? '<div class="note">' + esc(ARCH.partial) + "</div>" : "") : (D.scheduleStatus === "draft" ? '<div class="note"><b>Draft schedule.</b> Dates, sites and times are subject to change until the schedule is finalized.</div>' : "");
+    var vt = !arch && team && byId[team] && byId[team].program === "Varsity" ? '<div class="note">Varsity program: also plays two non-conference midweek games (date and site to be determined). Those count toward overall record only, not league standings or seeding.</div>' : "";
     var body = "";
-    if (!list.length) body = '<div class="empty"><b>Game-by-game schedule coming soon.</b></div>';
-    else {
+    if (!list.length) body = '<div class="empty"><b>' + (rows.length ? "No games match this filter." : "Game-by-game schedule coming soon.") + "</b></div>";
+    else if (arch) {
+      var cl = null;
+      list.forEach(function (r) {
+        if (r.label !== cl) { cl = r.label; body += '<div class="day"><h3>' + esc(r.label) + '</h3><span class="muted">' + (r.date ? fmt(r.date) : "") + (r.host ? " &middot; Hosted by " + esc(tn(r.host)) : "") + (r.where ? " &middot; " + esc(r.where) : "") + "</span></div>"; }
+        body += gameHtml(r.g);
+      });
+    } else {
+      list.sort(function (a, b) { return a.date.localeCompare(b.date) || String(a.site).localeCompare(String(b.site)) || timeKey(a.g.time) - timeKey(b.g.time) || (a.g.field || 0) - (b.g.field || 0); });
       var cd = "", cs = "";
-      list.forEach(function (g) {
+      list.forEach(function (r) {
+        var g = r.g;
         if (g.date !== cd) { cd = g.date; cs = ""; body += '<div class="day" id="d-' + g.date + '"><h3>' + fmt(g.date) + "</h3></div>"; }
         if (g.site !== cs) { cs = g.site; var n = ((D.hosts || {})[g.date] || {})[g.site]; body += '<h4 class="site">' + (n ? "Site " + n + " &middot; " : "") + "Hosted by " + esc(g.site) + "</h4>"; }
         body += gameHtml(g);
       });
     }
-    var vt = team && byId[team] && byId[team].program === "Varsity" ? '<div class="note">Varsity program: also plays two non-conference midweek games (date and site to be determined). Those count toward overall record only, not league standings or seeding.</div>' : "";
-    el.innerHTML = tog + banner + sel + vt + body;
+    el.innerHTML = tog + note + chips + sel + vt + body;
     $("#tsel", el).addEventListener("change", function (e) { var u = new URL(location.href); e.target.value ? u.searchParams.set("team", e.target.value) : u.searchParams.delete("team"); location.href = u.toString(); });
   }
   function renderKeyDates(el) {
@@ -116,45 +136,213 @@
     el.innerHTML = (D.keyDates || []).map(function (k) { return "<li><b>" + fmtShort(k.date) + "</b><span>" + esc(k.title) + (k.where ? " &middot; " + esc(k.where) : "") + "</span></li>"; }).join("");
   }
 
-  /* ---------- stats ---------- */
+  /* ---------- player stats (computed from box scores) ---------- */
+  var CATS = [
+    ["passing", "Passing", [["gp", "GP"], ["comp", "Comp"], ["att", "Att"], ["pct", "Pct"], ["yds", "Yds"], ["ypg", "Yds/G"], ["td", "TD"], ["int", "Int"]], "yds"],
+    ["rushing", "Rushing", [["gp", "GP"], ["att", "Att"], ["yds", "Yds"], ["avg", "Avg"], ["ypg", "Yds/G"], ["td", "TD"]], "yds"],
+    ["receiving", "Receiving", [["gp", "GP"], ["rec", "Rec"], ["yds", "Yds"], ["avg", "Avg"], ["ypg", "Yds/G"], ["td", "TD"]], "yds"],
+    ["defense", "Defense", [["gp", "GP"], ["tkl", "Tkl"], ["sck", "Sck"], ["int", "Int"], ["brup", "BrUp"]], "tkl"]
+  ];
+  var FIELDS = { passing: ["comp", "att", "yds", "long", "td", "int"], rushing: ["att", "yds", "long", "td"], receiving: ["rec", "yds", "long", "td"], defense: ["tkl", "sck", "int", "brup"] };
+  function active(c, o) { return c === "passing" ? o.att > 0 : c === "rushing" ? o.att > 0 : c === "receiving" ? o.rec > 0 : (o.tkl > 0 || o.sck > 0 || o.int > 0 || o.brup > 0); }
+  function boxesIn(season) { return Object.keys(BOX).filter(function (k) { return String(BOX[k].season) === String(season); }); }
+  function aggregate(season) {
+    var out = {}, gp = {};
+    CATS.forEach(function (c) { out[c[0]] = {}; });
+    boxesIn(season).forEach(function (id) {
+      var b = BOX[id];
+      Object.keys(b.players || {}).forEach(function (t) {
+        CATS.forEach(function (c) {
+          ((b.players[t] || {})[c[0]] || []).forEach(function (r) {
+            var k = t + "|" + r[1], o = out[c[0]][k] || (out[c[0]][k] = { player: r[1], team: t, no: r[0] });
+            FIELDS[c[0]].forEach(function (f, i) { var v = +r[2 + i] || 0; o[f] = f === "long" ? Math.max(o[f] || 0, v) : (o[f] || 0) + v; });
+          });
+        });
+      });
+      Object.keys(b.participants || {}).forEach(function (t) {
+        var seen = {};
+        b.participants[t].forEach(function (p) { if (!seen[p[1]]) { seen[p[1]] = 1; gp[t + "|" + p[1]] = (gp[t + "|" + p[1]] || 0) + 1; } });
+      });
+    });
+    var res = {};
+    CATS.forEach(function (c) {
+      res[c[0]] = Object.keys(out[c[0]]).map(function (k) {
+        var o = out[c[0]][k]; o.gp = gp[k] || 1;
+        if (o.yds != null) o.ypg = (o.yds / o.gp).toFixed(1);
+        if (c[0] === "passing") o.pct = o.att ? (100 * o.comp / o.att).toFixed(1) + "%" : "-";
+        if (c[0] === "rushing") o.avg = o.att ? (o.yds / o.att).toFixed(1) : "-";
+        if (c[0] === "receiving") o.avg = o.rec ? (o.yds / o.rec).toFixed(1) : "-";
+        return o;
+      }).filter(function (o) { return active(c[0], o); });
+    });
+    return res;
+  }
+  function leaders(season) {
+    var L = aggregate(season), man = D.stats || {};
+    if (String(season) === "2027") CATS.forEach(function (c) { if ((man[c[0]] || []).length) L[c[0]] = man[c[0]].slice(); });
+    CATS.forEach(function (c) { L[c[0]].sort(function (a, b) { return (b[c[3]] || 0) - (a[c[3]] || 0) || String(a.player).localeCompare(b.player); }); });
+    return L;
+  }
+  function statTable(rows, c, withTeam) {
+    return '<div class="table-wrap"><table><thead><tr><th class="rank">#</th><th class="l">Player</th>' + (withTeam ? '<th class="l">Team</th>' : "") + c[2].map(function (x) { return "<th>" + esc(x[1]) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      rows.map(function (r, i) { return "<tr><td class='rank'>" + (i + 1) + "</td><td class='l team'>" + (r.no != null ? "<span class='muted'>#" + esc(r.no) + "</span> " : "") + esc(r.player) + "</td>" + (withTeam ? "<td class='l'>" + teamLink(r.team) + "</td>" : "") + c[2].map(function (x) { return "<td>" + esc(r[x[0]] == null ? "" : r[x[0]]) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>";
+  }
   function renderStats(el) {
-    var cats = D.statCategories || {}, st = D.stats || {}, keys = Object.keys(cats), cur = keys[0];
-    function draw() {
-      var c = cats[cur], rows = (st[cur] || []).slice();
-      var sk = c.cols.filter(function (x) { return x[0] === "yds" || x[0] === "flags"; })[0]; sk = sk ? sk[0] : c.cols[1][0];
-      rows.sort(function (a, b) { return (b[sk] || 0) - (a[sk] || 0); });
-      var h = '<div class="tabs" role="group" aria-label="Stat category">' + keys.map(function (k) { return '<button type="button" data-k="' + k + '" aria-pressed="' + (k === cur) + '">' + esc(cats[k].label) + "</button>"; }).join("") + "</div>";
-      if (!rows.length) h += '<div class="empty"><b>' + esc(c.label) + ' leaders will appear here once teams submit stats.</b><br>League leaders are updated weekly during the season.</div>';
-      else h += '<div class="table-wrap"><table><thead><tr><th class="rank">#</th><th class="l">Player</th><th class="l">Team</th>' + c.cols.map(function (x) { return "<th>" + esc(x[1]) + "</th>"; }).join("") + "</tr></thead><tbody>" +
-        rows.map(function (r, i) { return "<tr><td class='rank'>" + (i + 1) + "</td><td class='l team'>" + esc(r.player) + "</td><td class='l'>" + esc(tn(r.team)) + "</td>" + c.cols.map(function (x) { return "<td>" + esc(r[x[0]] == null ? "" : r[x[0]]) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>";
-      el.innerHTML = h;
-      $$("button[data-k]", el).forEach(function (b) { b.addEventListener("click", function () { cur = b.getAttribute("data-k"); draw(); }); });
+    var L = leaders(SEASON), any = CATS.some(function (c) { return L[c[0]].length; }), nb = boxesIn(SEASON).length;
+    var h = seasonToggle("stats.html");
+    if (any && SEASON !== "2027") h += '<div class="note"><b>Partial stats.</b> Leaders are totals from the ' + nb + " box score" + (nb === 1 ? "" : "s") + " on file for " + SEASON + ". More games will be added as box scores are received.</div>";
+    if (!any) {
+      el.innerHTML = h + '<div class="empty"><b>' + (SEASON === "2027" ? "Stat leaders will appear here once games are played." : "No player stats are on file for the " + SEASON + " season yet.") + "</b><br>Leaders are updated weekly during the season.</div>";
+      return;
     }
-    draw();
+    h += '<div class="tabs">' + CATS.map(function (c) { return '<a class="chip" style="text-decoration:none" href="#' + c[0] + '">' + c[1] + "</a>"; }).join("") + "</div>";
+    CATS.forEach(function (c) {
+      var rows = L[c[0]];
+      h += '<h2 id="' + c[0] + '">' + c[1] + " Leaders</h2><hr class='rule'>";
+      if (!rows.length) { h += '<div class="empty">No ' + c[1].toLowerCase() + " stats on file.</div>"; return; }
+      h += '<div class="lead-tbl" data-cat="' + c[0] + '">' + statTable(rows.slice(0, 10), c, true) + "</div>";
+      if (rows.length > 10) h += '<p><button type="button" class="chip" data-more="' + c[0] + '">Show all ' + rows.length + "</button></p>";
+    });
+    el.innerHTML = h;
+    $$("button[data-more]", el).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var k = b.getAttribute("data-more"), c = CATS.filter(function (x) { return x[0] === k; })[0], box = $('.lead-tbl[data-cat="' + k + '"]', el), open = b.getAttribute("data-open") === "1";
+        box.innerHTML = statTable(open ? L[k].slice(0, 10) : L[k], c, true); b.setAttribute("data-open", open ? "0" : "1"); b.textContent = open ? "Show all " + L[k].length : "Show top 10";
+      });
+    });
   }
 
+  /* ---------- rosters ---------- */
+  function roster(id) {
+    var R = (D.rosters || {})[SEASON];
+    if (R && R[id] && R[id].length) return { list: R[id].slice().sort(function (a, b) { return (+a.no || 999) - (+b.no || 999); }), derived: false };
+    var m = {};
+    boxesIn(SEASON).forEach(function (k) { ((BOX[k].participants || {})[id] || []).forEach(function (p) { m[p[1]] = p[0]; }); });
+    var list = Object.keys(m).map(function (n) { return { no: m[n], name: n }; });
+    list.sort(function (a, b) { return a.no - b.no; });
+    return { list: list, derived: true };
+  }
   /* ---------- teams ---------- */
   function renderTeams(el) {
     var st = {}; standings2027().forEach(function (x) { st[x.id] = x; });
     el.innerHTML = '<div class="grid g3">' + teams.map(function (t) {
       var s = st[t.id] || { w: 0, l: 0 };
-      return '<div class="card team-card">' + badge(t) + "<div><h3 style='margin:0'>" + esc(t.name) + '</h3><div class="muted">' + esc(t.program || "") + " program &middot; " + s.w + "-" + s.l + "</div>" +
-        '<a href="schedule.html?team=' + t.id + '">Schedule</a>' + (t.site ? ' &middot; <a href="' + esc(t.site) + '" rel="noopener">Team site</a>' : "") + "</div></div>";
+      return '<div class="card team-card">' + badge(t) + "<div><h3 style='margin:0'><a href='team.html?team=" + t.id + "' style='color:inherit;text-decoration:none'>" + esc(t.name) + '</a></h3><div class="muted">' + esc(t.program || "") + " program &middot; " + s.w + "-" + s.l + "</div>" +
+        '<a href="team.html?team=' + t.id + '">Schedule &amp; roster</a>' + (t.site ? ' &middot; <a href="' + esc(t.site) + '" rel="noopener">Team site</a>' : "") + "</div></div>";
     }).join("") + "</div>";
+  }
+
+  /* ---------- team page ---------- */
+  function teamRecord(id) {
+    if (SEASON === "2027") { var x = standings2027().filter(function (r) { return r.id === id; })[0]; return x && x.gp ? x.w + "-" + x.l : "0-0"; }
+    if (ARCH && ARCH.standings) { var y = ARCH.standings.filter(function (r) { return r.id === id; })[0]; return y ? y.w + "-" + y.l : ""; }
+    if (ARCH && ARCH.standingsOrder) { var z = compute(archGames(), ARCH.standingsOrder).filter(function (r) { return r.id === id; })[0]; return z ? z.w + "-" + z.l : ""; }
+    return "";
+  }
+  function teamGames(id) {
+    var out = [];
+    if (SEASON !== "2027" && ARCH) ARCH.weeks.forEach(function (w) { w.games.forEach(function (g) { if (g.t1 === id || g.t2 === id) out.push({ g: g, date: w.date, where: w.where, label: w.label }); }); });
+    else games.forEach(function (g) { if (g.t1 === id || g.t2 === id) out.push({ g: g, date: g.date, where: g.site ? "Hosted by " + g.site : "", label: "" }); });
+    out.sort(function (a, b) { return a.date.localeCompare(b.date) || timeKey(a.g.time) - timeKey(b.g.time); });
+    return out;
+  }
+  function teamGameRow(id, r) {
+    var g = r.g, me1 = g.t1 === id, opp = me1 ? g.t2 : g.t1, d = pd(r.date), res = "";
+    if (done(g)) { var my = me1 ? g.s1 : g.s2, th = me1 ? g.s2 : g.s1, k = my > th ? "w" : my < th ? "l" : "t"; res = '<span class="res ' + k + '">' + k.toUpperCase() + " " + my + "&ndash;" + th + "</span>"; }
+    else if (g.res) res = '<span class="res ' + ((g.res === "W") === me1 ? "w" : "l") + '">' + (me1 ? g.res : g.res === "W" ? "L" : "W") + "</span>";
+    else res = '<span class="res up">Scheduled</span>';
+    var meta = [g.time, r.label, g.note, r.where, g.field ? "Field " + g.field : ""].filter(Boolean).map(esc).join(" &middot; ");
+    var inner = '<div class="dateblock"><small>' + MON[d.getMonth()].slice(0, 3).toUpperCase() + "</small><b>" + d.getDate() + '</b></div><div class="gi"><div class="opp"><span class="vs">vs</span> ' + esc(tn(opp)) + '</div><div class="muted">' + meta + "</div></div>" + res + (g.id && BOX[g.id] ? '<span class="bx">Box score &rarr;</span>' : "");
+    return g.id && BOX[g.id] ? '<a class="trow" href="game.html?id=' + esc(g.id) + '">' + inner + "</a>" : '<div class="trow">' + inner + "</div>";
+  }
+  function renderTeam(el) {
+    var id = Q.get("team"), t = byId[id];
+    if (!t) { el.innerHTML = '<div class="empty"><b>Team not found.</b> <a href="teams.html">See all teams</a></div>'; return; }
+    document.title = t.name + " | Midwest Women's College Flag League";
+    var rec = teamRecord(id), cur = Q.get("tab") || "schedule", L = leaders(SEASON), ro = roster(id), gl = teamGames(id);
+    var seasons = '<div class="tabs" role="group" aria-label="Season">' + ["2027", "2026", "2025"].map(function (y) { return '<a class="chip' + (y === SEASON ? " on" : "") + '" style="text-decoration:none" href="team.html?team=' + id + (y === "2027" ? "" : "&season=" + y) + '">' + y + "</a>"; }).join("") + "</div>";
+    var hero = '<p><a href="teams.html">&larr; All teams</a></p><div class="team-hero">' + badge(t) + '<div class="th"><h2>' + esc(t.name) + '</h2><div>' + esc(t.program || "") + " program" + (t.site ? ' &middot; <a href="' + esc(t.site) + '" rel="noopener" target="_blank">Team site</a>' : "") + '</div><div class="rec"><b>' + esc(rec || "—") + "</b> " + SEASON + " record</div></div>" + seasons + "</div>";
+    var tabs = [["schedule", "Schedule", gl.length], ["stats", "Stats", null], ["roster", "Roster", ro.list.length]];
+    var bar = '<div class="tabs" role="tablist">' + tabs.map(function (x) { return '<button type="button" data-tab="' + x[0] + '" aria-pressed="' + (x[0] === cur) + '">' + x[1] + (x[2] != null ? " (" + x[2] + ")" : "") + "</button>"; }).join("") + "</div>";
+    el.innerHTML = hero + bar + '<div id="tabbody"></div>';
+    function draw() {
+      var h = "";
+      if (cur === "schedule") {
+        h = '<h3>' + SEASON + " Season Schedule</h3>" + (SEASON !== "2027" && ARCH && ARCH.partial ? '<div class="note">' + esc(ARCH.partial) + "</div>" : "") + (SEASON === "2027" && D.scheduleStatus === "draft" ? '<div class="note"><b>Draft schedule.</b> Dates, sites and times are subject to change.</div>' : "");
+        h += gl.length ? gl.map(function (r) { return teamGameRow(id, r); }).join("") : '<div class="empty">No games on file for ' + SEASON + ".</div>";
+      } else if (cur === "stats") {
+        var any = false;
+        CATS.forEach(function (c) { var rows = L[c[0]].filter(function (r) { return r.team === id; }); if (rows.length) { any = true; h += '<div class="sec-h">' + c[1] + "</div>" + statTable(rows, c, false); } });
+        h = any ? '<h3>' + SEASON + " Player Stats</h3>" + '<p class="muted">Totals from the box scores on file for this season.</p>' + h : '<div class="empty">' + (SEASON === "2027" ? "No completed games yet for the 2027 season. Stats appear once results are entered." : "No player stats on file for this team in " + SEASON + ".") + "</div>";
+      } else {
+        h = "<h3>" + SEASON + " Roster</h3>";
+        if (!ro.list.length) h += '<div class="empty"><b>Roster not yet available.</b></div>';
+        else {
+          var hasPos = ro.list.some(function (p) { return p.pos; }), hasYr = ro.list.some(function (p) { return p.year; }), hasHt = ro.list.some(function (p) { return p.hometown; });
+          if (ro.derived) h += '<div class="note">This list shows players who appear in the box scores on file for ' + SEASON + ". It is not a complete team roster.</div>";
+          h += '<div class="table-wrap"><table><thead><tr><th class="rank">No.</th><th class="l">Name</th>' + (hasPos ? "<th>Pos.</th>" : "") + (hasYr ? "<th>Year</th>" : "") + (hasHt ? '<th class="l">Hometown</th>' : "") + "</tr></thead><tbody>" +
+            ro.list.map(function (p) { return "<tr><td class='rank'>" + esc(p.no == null ? "" : p.no) + "</td><td class='l team'>" + esc(p.name) + "</td>" + (hasPos ? "<td>" + esc(p.pos || "") + "</td>" : "") + (hasYr ? "<td>" + esc(p.year || "") + "</td>" : "") + (hasHt ? "<td class='l'>" + esc(p.hometown || "") + "</td>" : "") + "</tr>"; }).join("") + "</tbody></table></div>";
+        }
+      }
+      $("#tabbody", el).innerHTML = h;
+      $$("button[data-tab]", el).forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-tab") === cur); });
+    }
+    $$("button[data-tab]", el).forEach(function (b) { b.addEventListener("click", function () { cur = b.getAttribute("data-tab"); draw(); }); });
+    draw();
+  }
+
+  /* ---------- box score page ---------- */
+  function dash(v) { return v === 0 || v === "0" ? "-" : v; }
+  function renderGame(el) {
+    var id = Q.get("id"), b = BOX[id];
+    if (!b) { el.innerHTML = '<div class="empty"><b>Box score not found.</b> <a href="schedule.html">Back to schedule</a></div>'; return; }
+    SEASON = String(b.season); ARCH = (D.archive || {})[SEASON];
+    var t1 = byId[b.t1] || { name: b.t1 }, t2 = byId[b.t2] || { name: b.t2 }, w1 = b.s1 > b.s2, w2 = b.s2 > b.s1;
+    document.title = tn(b.t1) + " vs " + tn(b.t2) + " | Box Score | Midwest Women's College Flag League";
+    var h = '<p><a href="schedule.html' + (SEASON === "2027" ? "" : "?season=" + SEASON) + '">&larr; ' + SEASON + ' Schedule</a></p>';
+    h += '<div class="sb"><div class="tm' + (w1 ? " win" : "") + '">' + badge(t1) + "<span>" + teamLink(b.t1) + '</span></div><div class="pts">' + b.s1 + " &ndash; " + b.s2 + '</div><div class="tm r' + (w2 ? " win" : "") + '"><span>' + teamLink(b.t2) + "</span>" + badge(t2) + "</div></div>";
+    h += '<p class="muted" style="text-align:center;margin:10px 0 18px">Final &middot; ' + fmt(b.date) + (b.time ? " &middot; " + esc(b.time) : "") + (b.where ? " &middot; " + esc(b.where) : "") + (b.label ? " &middot; " + esc(b.label) : "") + "</p>";
+    var P = b.periods;
+    h += '<div class="table-wrap"><table><thead><tr><th class="l">Team</th>' + P.labels.map(function (x) { return "<th>" + esc(x) + "</th>"; }).join("") + "<th>T</th></tr></thead><tbody>" +
+      [["t1", b.t1, b.s1], ["t2", b.t2, b.s2]].map(function (r) { return "<tr><td class='l team'>" + esc(tn(r[1])) + "</td>" + P[r[0]].map(function (v) { return "<td>" + v + "</td>"; }).join("") + "<td><b>" + r[2] + "</b></td></tr>"; }).join("") + "</tbody></table></div>";
+    if (b.scoring && b.scoring.length) {
+      h += '<div class="sec-h">Scoring Summary</div><div class="table-wrap"><table><thead><tr><th>Qtr</th><th>Time</th><th class="l">Team</th><th class="l">Play</th><th>' + esc(tn(b.t2)) + " &ndash; " + esc(tn(b.t1)) + "</th></tr></thead><tbody>" +
+        b.scoring.map(function (s) { return "<tr><td>" + s[0] + "</td><td>" + esc(s[1]) + "</td><td class='l team'>" + esc(tn(s[2])) + "</td><td class='l' style='white-space:normal'>" + esc(s[3]) + "</td><td>" + esc(s[4]) + "</td></tr>"; }).join("") + "</tbody></table></div>";
+    }
+    h += '<div class="sec-h">Team Statistics</div><div class="table-wrap"><table class="mid"><thead><tr><th>' + esc(tn(b.t1)) + '</th><th>Statistic</th><th>' + esc(tn(b.t2)) + "</th></tr></thead><tbody>" +
+      b.team.map(function (r) { return "<tr><td><b>" + esc(r[1]) + "</b></td><td class='lbl'>" + esc(r[0]) + "</td><td><b>" + esc(r[2]) + "</b></td></tr>"; }).join("") + "</tbody></table></div>";
+    [b.t1, b.t2].forEach(function (t) {
+      var pl = (b.players || {})[t] || {};
+      h += '<div class="sec-h big">' + esc(tn(t)) + " &ndash; Individual Statistics</div>";
+      var defs = [
+        ["passing", "Passing", ["No.", "Player", "Comp", "Att", "Yds", "Long", "TD", "Int"]],
+        ["rushing", "Rushing", ["No.", "Player", "Att", "Yds", "Long", "TD"]],
+        ["receiving", "Receiving", ["No.", "Player", "Rec", "Yds", "Long", "TD"]],
+        ["defense", "Defense", ["No.", "Player", "Tkl", "Sck", "Int", "BrUp"]],
+        ["punting", "Punting", ["No.", "Player", "Punts", "Yds", "Long"]]
+      ];
+      defs.forEach(function (d) {
+        var rows = pl[d[0]] || []; if (!rows.length) return;
+        h += '<div class="sec-h">' + d[1] + '</div><div class="table-wrap"><table><thead><tr>' + d[2].map(function (x, i) { return "<th" + (i === 1 ? ' class="l"' : "") + ">" + x + "</th>"; }).join("") + "</tr></thead><tbody>" +
+          rows.map(function (r) { return "<tr>" + r.map(function (v, i) { return i === 1 ? "<td class='l team'>" + esc(v) + "</td>" : "<td>" + esc(i === 0 ? v : dash(v)) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>";
+      });
+    });
+    h += '<p class="muted" style="margin-top:20px">Source: official game box score, as published. <a href="stats.html' + (SEASON === "2027" ? "" : "?season=" + SEASON) + '">Season stat leaders &rarr;</a></p>';
+    el.innerHTML = h;
   }
 
   /* ---------- news ---------- */
   function renderNews(el) {
     var n = +(el.getAttribute("data-limit") || 0), list = (D.news || []).slice(0, n || 999);
     el.innerHTML = list.map(function (x) {
-      return '<div class="news-item"><div><span class="tag">' + esc(x.tag || "News") + '</span><br><a class="t" href="' + esc(x.url) + '" rel="noopener" target="_blank">' + esc(x.title) + '</a><div class="src">' + esc(x.source || "") + (x.date ? " &middot; " + fmt(x.date) : "") + "</div></div></div>";
+      return '<div class="news-item"><div><span class="tag">' + esc(x.tag || "News") + '</span><br><a class="t" href="' + esc(x.url) + '" rel="noopener" target="_blank">' + esc(x.title) + '</a><div class="src">' + esc(x.source || "") + (x.date ? " &middot; " + fmtLong(x.date) : "") + "</div></div></div>";
     }).join("");
   }
 
   /* ---------- awards ---------- */
   function renderAwards(el) {
     var a = D.awards || {}, h = "";
-    h += '<h2 id="champions">Tournament Champions</h2><ul class="tl">' + (a.champions || []).map(function (c) { return "<li><b>" + c.year + "</b><span><strong>" + esc(c.team) + "</strong><br><span class='muted'>" + esc(c.note || "") + "</span></span></li>"; }).join("") + "</ul>";
+    h += '<h2 id="champions">Tournament Champions</h2><ul class="tl">' + (a.champions || []).map(function (c) { return "<li><b>" + c.year + "</b><span><strong>" + esc(c.team) + "</strong><br><span class='muted'>" + esc(c.note || "") + "</span>" + (c.photo ? "<img class='champ' loading='lazy' src='" + esc(c.photo) + "' alt='" + esc(c.photoAlt || c.team) + "'>" : "") + "</span></li>"; }).join("") + "</ul>";
     (a.allLeague || []).forEach(function (c) {
       h += '<h2 id="all-league">' + esc(c.label) + "</h2>";
       if (c.players && c.players.length) h += '<div class="table-wrap"><table><thead><tr><th class="l">Name</th><th class="l">School</th><th>No.</th><th>Pos.</th><th>Year</th><th class="l">Hometown</th></tr></thead><tbody>' + c.players.map(function (p) { return "<tr><td class='l team'>" + esc(p.first + " " + p.last) + "</td><td class='l'>" + esc(tn(p.team)) + "</td><td>" + esc(p.no) + "</td><td>" + esc(p.pos) + "</td><td>" + esc(p.year || "\u2014") + "</td><td class='l'>" + esc(p.hometown || "\u2014") + "</td></tr>"; }).join("") + "</tbody></table></div>";
@@ -168,7 +356,7 @@
   /* ---------- gallery ---------- */
   function renderGallery(el) {
     var g = D.gallery || [];
-    el.innerHTML = g.length ? '<div class="gal">' + g.map(function (p) { return "<figure><img loading='lazy' src='" + esc(p.src) + "' alt='" + esc(p.caption || "MWCFL photo") + "'><figcaption>" + esc(p.caption || "") + (p.credit ? " &middot; " + esc(p.credit) : "") + "</figcaption></figure>"; }).join("") + "</div>" :
+    el.innerHTML = g.length ? '<div class="gal">' + g.map(function (p) { return "<figure><img loading='lazy' src='" + esc(p.src) + "' alt='" + esc(p.alt || p.caption || "MWCFL photo") + "'><figcaption>" + esc(p.caption || "") + (p.credit ? " &middot; " + esc(p.credit) : "") + "</figcaption></figure>"; }).join("") + "</div>" :
       '<div class="empty"><b>Photos coming soon.</b><br>2026 championship tournament photos are on the <a href="' + esc((D.links || {}).vikingsPage) + '" target="_blank" rel="noopener">Vikings league page</a>.</div>';
   }
 
@@ -184,7 +372,7 @@
     tick(); setInterval(tick, 30000);
   }
 
-  var R = { keydates: renderKeyDates, standings: renderStandings, ministandings: renderMiniStandings, schedule: renderSchedule, upcoming: renderUpcoming, stats: renderStats, teams: renderTeams, news: renderNews, awards: renderAwards, gallery: renderGallery, count: renderCount };
+  var R = { keydates: renderKeyDates, standings: renderStandings, ministandings: renderMiniStandings, schedule: renderSchedule, upcoming: renderUpcoming, stats: renderStats, teams: renderTeams, news: renderNews, awards: renderAwards, gallery: renderGallery, count: renderCount, team: renderTeam, game: renderGame };
   $$("[data-render]").forEach(function (el) { var f = R[el.getAttribute("data-render")]; if (f) f(el); });
   var yr = $("#yr"); if (yr) yr.textContent = new Date().getFullYear();
   var mb = $(".menu-btn"), nav = $("#nav");
