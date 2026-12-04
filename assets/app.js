@@ -57,8 +57,8 @@
     var tog = seasonToggle("standings.html");
     if (SEASON !== "2027" && ARCH) {
       if (ARCH.standings) {
-        var tb = '<div class="table-wrap"><table><thead><tr><th class="rank">#</th><th class="l">Team</th><th>W</th><th>L</th><th>Pct</th><th>GP</th></tr></thead><tbody>' + ARCH.standings.map(function (x, i) { var gp = x.w + x.l; return "<tr><td class='rank'>" + (i + 1) + "</td><td class='l team'>" + esc(tn(x.id)) + "</td><td>" + x.w + "</td><td>" + x.l + "</td><td>" + (gp ? (x.w / gp).toFixed(3).replace(/^0/, "") : ".000") + "</td><td>" + gp + "</td></tr>"; }).join("") + "</tbody></table></div>";
-        el.innerHTML = tog + tb + '<p class="muted">Final ' + SEASON + ' regular-season standings (wins and losses).</p>';
+        var hasPf = ARCH.standings.some(function (x) { return x.pf != null; }); var tb = '<div class="table-wrap"><table><thead><tr><th class="rank">#</th><th class="l">Team</th><th>W</th><th>L</th><th>Pct</th><th>GP</th>'+(hasPf?'<th>PF</th><th>PA</th>':'')+'</tr></thead><tbody>' + ARCH.standings.map(function (x, i) { var gp = x.w + x.l; return "<tr><td class='rank'>" + (i + 1) + "</td><td class='l team'>" + esc(tn(x.id)) + "</td><td>" + x.w + "</td><td>" + x.l + "</td><td>" + (gp ? (x.w / gp).toFixed(3).replace(/^0/, "") : ".000") + "</td><td>" + gp + "</td>" + (hasPf ? "<td>" + (x.pf != null ? x.pf : "&mdash;") + "</td><td>" + (x.pa != null ? x.pa : "&mdash;") + "</td>" : "") + "</tr>"; }).join("") + "</tbody></table></div>";
+        el.innerHTML = tog + tb + '<p class="muted">Final ' + SEASON + ' regular-season standings (wins and losses). Points for and against are shown only where confirmed from game results.</p>';
         return;
       }
       var rows = compute(archGames(), ARCH.standingsOrder);
