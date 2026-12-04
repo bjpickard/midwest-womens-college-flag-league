@@ -124,10 +124,15 @@ MWCFL.stats = { passing: [], receiving: [], rushing: [], defense: [] };
 /* Awards */
 MWCFL.awards = {
   champions: [
-    { year: 2026, team: "College of St. Benedict", photo: "assets/champ-2026-saint-benedict.jpg", photoCredit: "Photo: Jadahi Ceron, SJU Athletics", photoAlt: "The College of Saint Benedict team kneeling and standing around the 2026 MWCFL championship trophy at TCO Stadium", note: "Winner, 2026 Midwest College Women's Flag Championship Tournament (April 25, 2026, TCO Stadium)" },
+    { year: 2026, team: "College of St. Benedict", photo: "assets/champ-2026-saint-benedict.jpg", photoAlt: "The College of Saint Benedict team kneeling and standing around the 2026 MWCFL championship trophy at TCO Stadium", note: "Winner, 2026 Midwest College Women's Flag Championship Tournament (April 25, 2026, TCO Stadium)" },
     { year: 2025, team: "UW-Stout", photo: "assets/champ-2025-uw-stout.jpg", photoAlt: "The UW-Stout team and coaches around the 2025 championship trophy at TCO Stadium", note: "Winner, 2025 Midwest College Women's Flag League Championship (April 26, 2025, Eagan, Minn.)" }
   ],
   allLeague: [
+    { year: 2025, label: "2025 College Women's Flag All-League Team",
+      note: "Partial list. Additional 2025 honorees will be added.",
+      players: [
+        {"first":"Evelyn","last":"Perkins","team":"aug","no":"20"}
+      ] },
     { year: 2026, label: "2026 College Women's Flag All-League Team",
       url: "https://static.clubs.nfl.com/image/upload/vikings/euoojvdyjpvyubrje2pu.pdf",
       players: [
@@ -158,6 +163,16 @@ MWCFL.news = [
     source: "Minnesota Vikings", url: "https://www.vikings.com/community/youth-football/girls-flag/collegiate-womens-flag", tag: "League" },
   { title: "Buslee's One-Handed Catch Lifts CSB Flag Football to MWCFL Title",
     source: "Saint Benedict Athletics", url: "https://gobennies.com/news/2026/4/25/in-historic-year-saint-benedict-wins-midwest-womens-flag-football-league-championship.aspx", tag: "Team News", team: "sb", date: "2026-04-25" },
+  { title: "Joe Bartos named to lead the inaugural CSB Flag Football program",
+    source: "Saint Benedict Athletics", url: "https://gobennies.com/news/2026/2/3/joe-bartos-named-to-lead-the-inaugural-csb-flag-football-program.aspx", tag: "Team News", team: "sb", date: "2026-02-03" },
+  { title: "CSB to add flag football this spring",
+    source: "Saint Benedict Athletics", url: "https://gobennies.com/news/2025/10/20/flag-football-csb-to-add-flag-football-this-spring.aspx", tag: "Team News", team: "sb", date: "2025-10-20" },
+  { title: "Michele Braun named women's flag football coach",
+    source: "Augsburg Athletics", url: "https://athletics.augsburg.edu/news/2026/2/17/gen021726.aspx", tag: "Team News", team: "aug", date: "2026-02-17" },
+  { title: "Praetz named inaugural Flag Football Head Coach",
+    source: "St. Catherine Athletics", url: "https://stkatesathletics.com/news/2026/6/16/praetz-named-inaugral-flag-football-head-coach.aspx", tag: "Team News", team: "sc", date: "2026-06-16" },
+  { title: "LaVoise McCoy to Lead Flag Football, Coach Defensive Backs for Blue Devils",
+    source: "UW-Stout Athletics", url: "https://stoutbluedevils.com/news/2026/4/15/lavoise-mccoy-to-lead-flag-football-coach-defensive-backs-for-blue-devils.aspx", tag: "Team News", team: "stout", date: "2026-04-15" },
   { title: "Blue Devils Win Inaugural Midwest College Women's Flag Football League Championship",
     source: "UW-Stout Athletics", url: "https://stoutbluedevils.com/news/2025/4/29/blue-devils-win-inaugural-midwest-college-womens-flag-football-league-championship.aspx", tag: "Team News", team: "stout", date: "2025-04-29" },
   { title: "Flag football leagues coming to Minnesota, with Vikings investing in high school girls, colleges",
@@ -171,8 +186,9 @@ MWCFL.news = [
 ];
 
 /* Gallery: { src:"assets/gallery/photo1.jpg", caption:"", credit:"" } */
+MWCFL.photoCredit = "Images courtesy of the Minnesota Vikings";
 MWCFL.gallery = [
-  { src: "assets/champ-2026-saint-benedict.jpg", caption: "College of Saint Benedict, 2026 league champions", credit: "Jadahi Ceron, SJU Athletics", alt: "The College of Saint Benedict team around the 2026 MWCFL championship trophy" },
+  { src: "assets/champ-2026-saint-benedict.jpg", caption: "College of Saint Benedict, 2026 league champions", alt: "The College of Saint Benedict team around the 2026 MWCFL championship trophy" },
   { src: "assets/champ-2025-uw-stout.jpg", caption: "UW-Stout, 2025 league champions", alt: "The UW-Stout team and coaches around the 2025 championship trophy" }
 ];
 

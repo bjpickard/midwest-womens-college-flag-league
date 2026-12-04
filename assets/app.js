@@ -262,7 +262,7 @@
     var rec = teamRecord(id), cur = Q.get("tab") || "schedule", L = leaders(SEASON), ro = roster(id), gl = teamGames(id);
     var seasons = '<div class="tabs" role="group" aria-label="Season">' + ["2027", "2026", "2025"].map(function (y) { return '<a class="chip' + (y === SEASON ? " on" : "") + '" style="text-decoration:none" href="team.html?team=' + id + (y === "2027" ? "" : "&season=" + y) + '">' + y + "</a>"; }).join("") + "</div>";
     var hero = '<p><a href="teams.html">&larr; All teams</a></p><div class="team-hero">' + badge(t) + '<div class="th"><h2>' + esc(t.name) + '</h2><div>' + esc(t.program || "") + " program" + (t.site ? ' &middot; <a href="' + esc(t.site) + '" rel="noopener" target="_blank">Team site</a>' : "") + '</div><div class="rec"><b>' + esc(rec || "—") + "</b> " + SEASON + " record</div></div>" + seasons + "</div>";
-    if (t.photo) hero += '<img class="team-photo" src="' + esc(t.photo) + '" alt="' + esc(t.name) + ' flag football in action">';
+    if (t.photo) hero += '<img class="team-photo" src="' + esc(t.photo) + '" alt="' + esc(t.name) + ' flag football in action"><div class="muted" style="font-size:.85rem;margin-bottom:6px">' + esc(D.photoCredit || "") + "</div>";
     var tabs = [["schedule", "Schedule", gl.length], ["stats", "Stats", null], ["roster", "Roster", ro.list.length]];
     var bar = '<div class="tabs" role="tablist">' + tabs.map(function (x) { return '<button type="button" data-tab="' + x[0] + '" aria-pressed="' + (x[0] === cur) + '">' + x[1] + (x[2] != null ? " (" + x[2] + ")" : "") + "</button>"; }).join("") + "</div>";
     el.innerHTML = hero + bar + '<div id="tabbody"></div>';
@@ -337,7 +337,7 @@
 
   /* ---------- news ---------- */
   function renderNews(el) {
-    var n = +(el.getAttribute("data-limit") || 0), list = (D.news || []).slice(0, n || 999);
+    var n = +(el.getAttribute("data-limit") || 0), list = (D.news || []).map(function (x, i) { return { x: x, i: i }; }).sort(function (a, b) { var da = a.x.date || "9999", db = b.x.date || "9999"; return da < db ? 1 : da > db ? -1 : a.i - b.i; }).map(function (o) { return o.x; }).slice(0, n || 999);
     el.innerHTML = list.map(function (x) {
       return '<div class="news-item"><div><span class="tag">' + esc(x.tag || "News") + '</span><br><a class="t" href="' + esc(x.url) + '" rel="noopener" target="_blank">' + esc(x.title) + '</a><div class="src">' + esc(x.source || "") + (x.date ? " &middot; " + fmtLong(x.date) : "") + "</div></div></div>";
     }).join("");
@@ -346,13 +346,13 @@
   /* ---------- awards ---------- */
   function renderChampions(el) {
     var a = D.awards || {}, h = "";
-    h += '<h2 id="champions">Tournament Champions</h2><ul class="tl">' + (a.champions || []).map(function (c) { return "<li><b>" + c.year + "</b><span><strong>" + esc(c.team) + "</strong><br><span class='muted'>" + esc(c.note || "") + "</span>" + (c.photo ? "<img class='champ' loading='lazy' src='" + esc(c.photo) + "' alt='" + esc(c.photoAlt || c.team) + "'>" + (c.photoCredit ? "<span class='muted' style='display:block;font-size:.85rem'>" + esc(c.photoCredit) + "</span>" : "") : "") + "</span></li>"; }).join("") + "</ul>";
+    h += '<h2 id="champions">Tournament Champions</h2><ul class="tl">' + (a.champions || []).map(function (c) { return "<li><b>" + c.year + "</b><span><strong>" + esc(c.team) + "</strong><br><span class='muted'>" + esc(c.note || "") + "</span>" + (c.photo ? "<img class='champ' loading='lazy' src='" + esc(c.photo) + "' alt='" + esc(c.photoAlt || c.team) + "'>" + (D.photoCredit ? "<span class='muted' style='display:block;font-size:.85rem'>" + esc(D.photoCredit) + "</span>" : "") : "") + "</span></li>"; }).join("") + "</ul>";
     el.innerHTML = h;
   }
   function renderAwards(el) {
     var a = D.awards || {}, h = "";
-    (a.allLeague || []).forEach(function (c) {
-      h += '<h2 id="all-league">' + esc(c.label) + "</h2>";
+    (a.allLeague || []).slice().sort(function (x, y) { return y.year - x.year; }).forEach(function (c) {
+      h += '<h2 id="all-league">' + esc(c.label) + "</h2>"; if (c.note) h += '<p class="muted">' + esc(c.note) + "</p>";
       if (c.players && c.players.length) h += '<div class="table-wrap"><table><thead><tr><th class="l">Name</th><th class="l">School</th><th>No.</th><th>Pos.</th><th>Year</th><th class="l">Hometown</th></tr></thead><tbody>' + c.players.map(function (p) { return "<tr><td class='l team'>" + esc(p.first + " " + p.last) + "</td><td class='l'>" + esc(tn(p.team)) + "</td><td>" + esc(p.no) + "</td><td>" + esc(p.pos) + "</td><td>" + esc(p.year || "\u2014") + "</td><td class='l'>" + esc(p.hometown || "\u2014") + "</td></tr>"; }).join("") + "</tbody></table></div>";
       if (c.url) h += '<p><a href="' + esc(c.url) + '" target="_blank" rel="noopener">Official team sheet (PDF) &rarr;</a></p>';
     });
