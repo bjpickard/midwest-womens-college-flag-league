@@ -20,7 +20,7 @@
   var Q = new URLSearchParams(location.search), SEASON = String(Q.get("season") || "2027");
   if (SEASON !== "2027" && !(D.archive || {})[SEASON]) SEASON = "2027";
   var ARCH = (D.archive || {})[SEASON];
-  function archGames() { var a = []; ((ARCH || {}).weeks || []).forEach(function (w) { w.games.forEach(function (g) { a.push(g); }); }); return a; }
+  function archGames() { var a = []; ((ARCH || {}).weeks || []).forEach(function (w) { if (w.tournament) return; w.games.forEach(function (g) { a.push(g); }); }); return a; }
 
   function seasonToggle(page) {
     return '<div class="tabs" role="group" aria-label="Season">' + ["2027", "2026", "2025"].map(function (y) {
@@ -28,6 +28,20 @@
     }).join("") + "</div>";
   }
 
+  function tournamentHtml() {
+    var out = "";
+    ((ARCH || {}).weeks || []).forEach(function (w) {
+      if (!w.tournament) return;
+      out += '<h2 id="tournament">' + SEASON + " Championship Tournament</h2><p class=\"muted\">" + esc(fmtLong(w.date)) + (w.where ? " &middot; " + esc(w.where) : "") + "</p>";
+      out += '<div class="table-wrap"><table><thead><tr><th class="l">Time</th><th class="l">Game</th><th class="l">Round</th></tr></thead><tbody>' + w.games.map(function (g) {
+        var hasS = g.s1 != null && g.s2 != null, w1 = hasS ? g.s1 > g.s2 : g.res === "W";
+        var a = '<b>' + esc(tn(g.t1)) + "</b>", b = esc(tn(g.t2));
+        var txt = hasS ? a + " " + g.s1 + ", " + b + " " + g.s2 : (g.res === "W" ? a + " def. " + b + " (score not listed)" : esc(tn(g.t1)) + " and " + b);
+        return "<tr><td class='l'>" + esc(g.time || "") + "</td><td class='l'>" + txt + "</td><td class='l'>" + esc(g.note || "") + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+    });
+    return out;
+  }
   /* ---------- standings ---------- */
   function compute(gl, ids) {
     var r = {};
@@ -58,13 +72,13 @@
     if (SEASON !== "2027" && ARCH) {
       if (ARCH.standings) {
         var hasPf = ARCH.standings.some(function (x) { return x.pf != null; }); var tb = '<div class="table-wrap"><table><thead><tr><th class="rank">#</th><th class="l">Team</th><th>W</th><th>L</th><th>Pct</th><th>GP</th>'+(hasPf?'<th>PF</th><th>PA</th>':'')+'</tr></thead><tbody>' + ARCH.standings.map(function (x, i) { var gp = x.w + x.l; return "<tr><td class='rank'>" + (i + 1) + "</td><td class='l team'>" + esc(tn(x.id)) + "</td><td>" + x.w + "</td><td>" + x.l + "</td><td>" + (gp ? (x.w / gp).toFixed(3).replace(/^0/, "") : ".000") + "</td><td>" + gp + "</td>" + (hasPf ? "<td>" + (x.pf != null ? x.pf : "&mdash;") + "</td><td>" + (x.pa != null ? x.pa : "&mdash;") + "</td>" : "") + "</tr>"; }).join("") + "</tbody></table></div>";
-        el.innerHTML = tog + tb + '<p class="muted">Final ' + SEASON + ' regular-season standings (wins and losses). Points for and against are shown only where confirmed from game results.</p>';
+        el.innerHTML = tog + tb + '<p class="muted">Final ' + SEASON + ' regular-season standings (wins and losses). Points for and against are shown only where confirmed from game results.</p>' + tournamentHtml();
         return;
       }
       var rows = compute(archGames(), ARCH.standingsOrder);
       var ord = {}; ARCH.standingsOrder.forEach(function (id, i) { ord[id] = i; });
       rows.sort(function (a, b) { return ord[a.id] - ord[b.id]; });
-      el.innerHTML = tog + table(rows, function (x, i) { return i + 1; }, false) + '<p class="muted">Final ' + SEASON + ' regular-season standings, in the order published by the league. Three teams finished 5-1.</p>';
+      el.innerHTML = tog + table(rows, function (x, i) { return i + 1; }, false) + '<p class="muted">Final ' + SEASON + ' regular-season standings, in the order published by the league. Three teams finished 5-1.</p>' + tournamentHtml();
       return;
     }
     var r = standings2027(), any = r.some(function (x) { return x.gp; });
