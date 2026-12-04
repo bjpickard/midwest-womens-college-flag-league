@@ -156,6 +156,8 @@ MWCFL.awards = {
 MWCFL.news = [
   { title: "Congratulations to the College of St. Benedict for winning the 2026 Midwest College Women's Flag Championship Tournament",
     source: "Minnesota Vikings", url: "https://www.vikings.com/community/youth-football/girls-flag/collegiate-womens-flag", tag: "League" },
+  { title: "Blue Devils Win Inaugural Midwest College Women's Flag Football League Championship",
+    source: "UW-Stout Athletics", url: "https://stoutbluedevils.com/news/2025/4/29/blue-devils-win-inaugural-midwest-college-womens-flag-football-league-championship.aspx", tag: "Team News", team: "stout", date: "2025-04-29" },
   { title: "Flag football leagues coming to Minnesota, with Vikings investing in high school girls, colleges",
     source: "Star Tribune", url: "https://www.startribune.com/minnesota-vikings-flag-football-leagues-girls-women/601230282", tag: "Media" },
   { title: "Minnesota Vikings and NFL team up with 6 NCAA schools for new women's flag football league",
