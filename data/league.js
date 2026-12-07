@@ -29,10 +29,10 @@ MWCFL.teams = [
 
 /* Key dates */
 MWCFL.keyDates = [
-  { date: "2027-04-03", title: "Regular-season date 1" },
-  { date: "2027-04-10", title: "Regular-season date 2" },
-  { date: "2027-04-17", title: "Regular-season date 3" },
-  { date: "2027-04-24", title: "Championship Tournament", where: "TCO Stadium (seeds 1-8)" }
+  { date: "2027-04-03", title: "Jamboree 1" },
+  { date: "2027-04-10", title: "Jamboree 2" },
+  { date: "2027-04-17", title: "Jamboree 3" },
+  { date: "2027-04-24", title: "Championship Tournament" }
 ];
 
 /* Hosts by date (site number -> host team id) */
@@ -161,8 +161,6 @@ MWCFL.awards = {
 
 /* News / links (newest first). date optional. */
 MWCFL.news = [
-  { title: "Congratulations to the College of St. Benedict for winning the 2026 Midwest College Women's Flag Championship Tournament",
-    source: "Minnesota Vikings", url: "https://www.vikings.com/community/youth-football/girls-flag/collegiate-womens-flag", tag: "League" },
   { title: "Buslee's One-Handed Catch Lifts CSB Flag Football to MWCFL Title",
     source: "Saint Benedict Athletics", url: "https://gobennies.com/news/2026/4/25/in-historic-year-saint-benedict-wins-midwest-womens-flag-football-league-championship.aspx", tag: "Team News", team: "sb", date: "2026-04-25" },
   { title: "Joe Bartos named to lead the inaugural CSB Flag Football program",
