@@ -362,12 +362,16 @@
     var inner = '<div class="dateblock"><small>' + MON[d.getMonth()].slice(0, 3).toUpperCase() + "</small><b>" + d.getDate() + '</b></div><div class="gi"><div class="opp"><span class="vs">vs</span> ' + esc(tn(opp)) + '</div><div class="muted">' + meta + "</div></div>" + res + (g.id && BOX[g.id] ? '<span class="bx">Box score &rarr;</span>' : "");
     return g.id && BOX[g.id] ? '<a class="trow" href="game.html?id=' + esc(g.id) + '">' + inner + "</a>" : '<div class="trow">' + inner + "</div>";
   }
+  function playedIn(id, y) {
+    var src = y === "2027" ? [{ games: games }] : (((D.archive || {})[y] || {}).weeks || []);
+    return src.some(function (w) { return w.games.some(function (g) { return g.t1 === id || g.t2 === id; }); });
+  }
   function renderTeam(el) {
     var id = Q.get("team"), t = byId[id];
     if (!t) { el.innerHTML = '<div class="empty"><b>Team not found.</b> <a href="teams.html">See all teams</a></div>'; return; }
     document.title = t.name + " | Midwest Women's College Flag League";
     var rec = teamRecord(id), cur = Q.get("tab") || "schedule", L = leaders(SEASON), ro = roster(id), gl = teamGames(id);
-    var seasons = '<div class="tabs" role="group" aria-label="Season">' + ["2027", "2026", "2025"].map(function (y) { return '<a class="chip' + (y === SEASON ? " on" : "") + '" style="text-decoration:none" href="team.html?team=' + id + (y === "2027" ? "" : "&season=" + y) + '">' + y + "</a>"; }).join("") + "</div>";
+    var seasons = '<div class="tabs" role="group" aria-label="Season">' + ["2027", "2026", "2025"].filter(function (y) { return y === SEASON || playedIn(id, y); }).map(function (y) { return '<a class="chip' + (y === SEASON ? " on" : "") + '" style="text-decoration:none" href="team.html?team=' + id + (y === "2027" ? "" : "&season=" + y) + '">' + y + "</a>"; }).join("") + "</div>";
     var hero = '<p><a href="teams.html">&larr; All teams</a></p><div class="team-hero">' + badge(t) + '<div class="th"><h2>' + esc(t.name) + '</h2><div>' + esc(t.program || "") + " program" + (t.site ? ' &middot; <a href="' + esc(t.site) + '" rel="noopener" target="_blank">Team site</a>' : "") + '</div><div class="rec"><b>' + esc(rec || "—") + "</b> " + SEASON + " record</div></div>" + seasons + "</div>";
     if (t.photo) hero += '<img class="team-photo" src="' + esc(t.photo) + '" alt="' + esc(t.name) + ' flag football in action"><div class="muted" style="font-size:.85rem;margin-bottom:6px">' + esc(D.photoCredit || "") + "</div>";
     var tabs = [["schedule", "Schedule", gl.length], ["stats", "Stats", null], ["roster", "Roster", ro.list.length]];
