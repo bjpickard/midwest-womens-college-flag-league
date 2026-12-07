@@ -22,7 +22,7 @@ MWCFL.teams = [
   { id: "sb", logo: "assets/logo-sb.png", abbr: "CSB", name: "Saint Benedict", program: "Varsity", site: "https://gobennies.com/sports/flagfootball" },
   { id: "sc", logo: "assets/logo-sc.png", abbr: "SCU", name: "St. Catherine", program: "Varsity", site: "https://stkatesathletics.com/sports/flag-football" },
   { id: "so", photo: "assets/team-so.jpg", logo: "assets/logo-so.png", abbr: "STO", name: "St. Olaf", program: "Club" },
-  { id: "sw", abbr: "SMSU", name: "SW Minnesota State", program: "Club" },
+  { id: "sw", abbr: "SMSU", name: "Southwest Minnesota State", program: "Club" },
   { id: "uwrf", abbr: "UWRF", name: "UW-River Falls", program: "Club" },
   { id: "stout", photo: "assets/team-stout.jpg", abbr: "UWS", name: "UW-Stout", program: "Varsity", site: "https://stoutbluedevils.com/sports/flag" }
 ];
