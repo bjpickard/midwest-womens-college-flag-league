@@ -195,3 +195,30 @@ MWCFL.gallery = [
 MWCFL.links = {
   vikingsPage: "https://www.vikings.com/community/youth-football/girls-flag/collegiate-womens-flag"
 };
+
+
+/* Campus locations for the membership map (city-level, approximate). */
+MWCFL.locations = {
+  aug: { city: "Minneapolis, MN", lat: 44.9778, lon: -93.265 },
+  augs: { city: "Sioux Falls, SD", lat: 43.5446, lon: -96.7311 },
+  bet: { city: "St. Paul, MN", lat: 45.05, lon: -93.16 },
+  con: { city: "Moorhead, MN", lat: 46.8737, lon: -96.7676 },
+  gus: { city: "St. Peter, MN", lat: 44.3236, lon: -93.9569 },
+  ham: { city: "St. Paul, MN", lat: 44.9663, lon: -93.167 },
+  nw: { city: "St. Paul, MN", lat: 44.998, lon: -93.165 },
+  sb: { city: "St. Joseph, MN", lat: 45.565, lon: -94.318 },
+  sc: { city: "St. Paul, MN", lat: 44.934, lon: -93.189 },
+  so: { city: "Northfield, MN", lat: 44.4583, lon: -93.1616 },
+  sw: { city: "Marshall, MN", lat: 44.4469, lon: -95.7886 },
+  uwrf: { city: "River Falls, WI", lat: 44.8613, lon: -92.6238 },
+  stout: { city: "Menomonie, WI", lat: 44.8755, lon: -91.9193 }
+};
+
+/* Streaming links by host site. Add a url (and optional label) once a host posts its stream, e.g.
+   "Saint Benedict": { url: "https://...", label: "Watch Site 1" }. Only hosts with a url show a Watch button. */
+MWCFL.streams = {
+  "Saint Benedict": { url: "" }, "UW-Stout": { url: "" },
+  "Northwestern": { url: "" }, "UW-River Falls": { url: "" },
+  "Gustavus": { url: "" }, "St. Olaf": { url: "" }
+};
+MWCFL.streamNote = "Each host site streams its own games. Watch links will be posted here as hosts publish them.";

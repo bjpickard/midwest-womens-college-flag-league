@@ -108,6 +108,17 @@
     Object.keys(changes).forEach(function (k) { if (changes[k]) u.searchParams.set(k, changes[k]); else u.searchParams.delete(k); });
     return page + u.search;
   }
+  function jamLabel(d) { var k = (D.keyDates || []).filter(function (x) { return x.date === d; })[0]; return k ? esc(k.title) : ""; }
+  function streamHtml(site) {
+    var st = (D.streams || {})[site];
+    return st && st.url ? ' <a class="watch" href="' + esc(st.url) + '" rel="noopener" target="_blank">&#9654; ' + esc(st.label || "Watch") + "</a>" : ' <span class="watch off">Streaming link to be posted</span>';
+  }
+  function jamChips() {
+    var ds = {}; games.forEach(function (g) { ds[g.date] = 1; });
+    var ks = (D.keyDates || []).filter(function (k) { return ds[k.date]; });
+    if (!ks.length) return "";
+    return '<div class="tabs jam" role="group" aria-label="Jump to jamboree">' + ks.map(function (k) { return '<a class="chip" style="text-decoration:none" href="#d-' + k.date + '">' + esc(k.title) + " &middot; " + fmtShort(k.date) + "</a>"; }).join("") + "</div>";
+  }
   function renderSchedule(el) {
     var team = Q.get("team") || "", show = Q.get("show") || "all", arch = SEASON !== "2027" && ARCH, tog = seasonToggle("schedule.html"), rows = [];
     if (arch) ARCH.weeks.forEach(function (w) { w.games.forEach(function (g) { rows.push({ g: g, date: w.date, label: w.label, host: w.host, where: w.where }); }); });
@@ -135,12 +146,12 @@
       var cd = "", cs = "";
       list.forEach(function (r) {
         var g = r.g;
-        if (g.date !== cd) { cd = g.date; cs = ""; body += '<div class="day" id="d-' + g.date + '"><h3>' + fmt(g.date) + "</h3></div>"; }
-        if (g.site !== cs) { cs = g.site; var n = ((D.hosts || {})[g.date] || {})[g.site]; body += '<h4 class="site">' + (n ? "Site " + n + " &middot; " : "") + "Hosted by " + esc(g.site) + "</h4>"; }
+        if (g.date !== cd) { cd = g.date; cs = ""; body += '<div class="day" id="d-' + g.date + '"><h3>' + fmt(g.date) + "</h3><span class=\"muted\">" + jamLabel(g.date) + "</span></div>"; }
+        if (g.site !== cs) { cs = g.site; var n = ((D.hosts || {})[g.date] || {})[g.site]; body += '<h4 class="site">' + (n ? "Site " + n + " &middot; " : "") + "Hosted by " + esc(g.site) + streamHtml(g.site) + "</h4>"; }
         body += gameHtml(g);
       });
     }
-    el.innerHTML = tog + note + chips + sel + vt + body;
+    el.innerHTML = tog + note + (!arch ? jamChips() : "") + chips + sel + vt + (!arch && D.streamNote ? '<div class="note">' + esc(D.streamNote) + "</div>" : "") + body;
     $("#tsel", el).addEventListener("change", function (e) { var u = new URL(location.href); e.target.value ? u.searchParams.set("team", e.target.value) : u.searchParams.delete("team"); location.href = u.toString(); });
   }
   function renderKeyDates(el) {
@@ -237,13 +248,91 @@
     return { list: list, derived: true };
   }
   /* ---------- teams ---------- */
+  function jamboreeOf(id) {
+    var out = {}, t = byId[id];
+    games.forEach(function (g) { if (g.t1 === id || g.t2 === id) out[g.date] = g.site; });
+    return Object.keys(out).sort().map(function (d) { return '<div class="muted">' + esc(jamLabel(d) || fmtShort(d)) + " &middot; " + fmtShort(d) + " at " + esc(out[d]) + "</div>"; }).join("");
+  }
+  function teamCard(t, st) {
+    var s = st[t.id] || { w: 0, l: 0 };
+    return '<div class="card team-card" data-name="' + esc((t.name + " " + (t.abbr || "") + " " + ((D.locations || {})[t.id] || {}).city).toLowerCase()) + '">' + badge(t) + "<div><h3 style='margin:0'><a href='team.html?team=" + t.id + "' style='color:inherit;text-decoration:none'>" + esc(t.name) + '</a></h3><div class="muted">' + esc(((D.locations || {})[t.id] || {}).city || "") + "</div>" + jamboreeOf(t.id) +
+      '<a href="team.html?team=' + t.id + '">Schedule &amp; roster</a>' + (t.site ? ' &middot; <a href="' + esc(t.site) + '" rel="noopener">Team site</a>' : "") + "</div></div>";
+  }
+  function mapHtml() {
+    var L = D.locations || {}, ids = teams.filter(function (t) { return L[t.id]; });
+    if (!ids.length) return "";
+    var W = 640, H = 520, lo0 = -97.6, lo1 = -91.6, la0 = 43.2, la1 = 47.2, k = Math.cos(45 * Math.PI / 180);
+    var sx = W / ((lo1 - lo0) * k), sy = H / (la1 - la0), sc = Math.min(sx, sy), ox = (W - (lo1 - lo0) * k * sc) / 2;
+    function X(lo) { return ox + (lo - lo0) * k * sc; } function Y(la) { return (la1 - la) * sc; }
+    var grid = "";
+    for (var lo = -97; lo <= -92; lo++) grid += '<line x1="' + X(lo) + '" y1="0" x2="' + X(lo) + '" y2="' + H + '" class="g"/>';
+    for (var la = 44; la <= 47; la++) grid += '<line x1="0" y1="' + Y(la) + '" x2="' + W + '" y2="' + Y(la) + '" class="g"/>';
+    var pts = ids.map(function (t, i) { var l = L[t.id]; return { t: t, n: i + 1, x: X(l.lon), y: Y(l.lat), l: l }; });
+    for (var it = 0; it < 80; it++) pts.forEach(function (a) { pts.forEach(function (b) { if (a === b) return; var dx = a.x - b.x, dy = a.y - b.y, d = Math.sqrt(dx * dx + dy * dy) || 0.01; if (d < 26) { var m = (26 - d) / 2 / d; a.x += dx * m; a.y += dy * m; b.x -= dx * m; b.y -= dy * m; } }); });
+    var dots = pts.map(function (p) { return '<a href="team.html?team=' + p.t.id + '"><circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="11" class="d ' + (p.t.program === "Varsity" ? "v" : "c") + '"/><text x="' + p.x.toFixed(1) + '" y="' + (p.y + 4).toFixed(1) + '" text-anchor="middle" class="n">' + p.n + "</text><title>" + esc(p.t.name + " \u2013 " + p.l.city) + "</title></a>"; }).join("");
+    var leg = pts.map(function (p) { return '<li><b class="num ' + (p.t.program === "Varsity" ? "v" : "c") + '">' + p.n + '</b><a href="team.html?team=' + p.t.id + '">' + esc(p.t.name) + '</a><span class="muted"> &middot; ' + esc(p.l.city) + "</span></li>"; }).join("");
+    return '<h2 id="map" style="margin-top:34px">Membership Map</h2><hr class="rule"><div class="mapwrap"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Map of MWCFL member campuses">' + grid + dots + '</svg><div><ol class="maplist">' + leg + '</ol><p class="muted"><span class="key v"></span> Varsity <span class="key c"></span> Club &middot; Approximate campus-city locations.</p></div></div>';
+  }
   function renderTeams(el) {
     var st = {}; standings2027().forEach(function (x) { st[x.id] = x; });
-    el.innerHTML = '<div class="grid g3">' + teams.map(function (t) {
-      var s = st[t.id] || { w: 0, l: 0 };
-      return '<div class="card team-card">' + badge(t) + "<div><h3 style='margin:0'><a href='team.html?team=" + t.id + "' style='color:inherit;text-decoration:none'>" + esc(t.name) + '</a></h3><div class="muted">' + esc(t.program || "") + " program &middot; " + s.w + "-" + s.l + "</div>" +
-        '<a href="team.html?team=' + t.id + '">Schedule &amp; roster</a>' + (t.site ? ' &middot; <a href="' + esc(t.site) + '" rel="noopener">Team site</a>' : "") + "</div></div>";
-    }).join("") + "</div>";
+    var grp = [["Varsity", "Varsity Programs"], ["Club", "Club Programs"]], html = '<div class="tabs"><a class="chip on" style="text-decoration:none" href="teams.html">Teams</a><a class="chip" style="text-decoration:none" href="h2h.html">Head-to-Head</a><a class="chip" style="text-decoration:none" href="#map">Map</a></div>' +
+      '<div class="bar"><label>Search <input type="search" id="tq" placeholder="Team or city" autocomplete="off"></label></div>';
+    grp.forEach(function (g) {
+      var ts = teams.filter(function (t) { return (t.program || "Club") === g[0]; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+      if (ts.length) html += '<div class="tgroup"><h2 style="margin-top:22px">' + g[1] + ' <span class="muted">(' + ts.length + ')</span></h2><hr class="rule"><div class="grid g3">' + ts.map(function (t) { return teamCard(t, st); }).join("") + "</div></div>";
+    });
+    html += '<div class="empty" id="tnone" hidden><b>No teams match your search.</b></div>' + mapHtml();
+    el.innerHTML = html;
+    $("#tq", el).addEventListener("input", function (e) {
+      var q = e.target.value.trim().toLowerCase(), any = 0;
+      el.querySelectorAll(".tgroup").forEach(function (gr) {
+        var n = 0; gr.querySelectorAll(".team-card").forEach(function (c) { var m = !q || c.getAttribute("data-name").indexOf(q) > -1; c.hidden = !m; if (m) n++; });
+        gr.hidden = !n; any += n;
+      });
+      $("#tnone", el).hidden = !!any;
+    });
+  }
+  function renderH2H(el) {
+    var all = []; // {a,b,sa,sb,date,season,label}
+    [["2025", "2025"], ["2026", "2026"]].forEach(function (y) {
+      var A = (D.archive || {})[y[0]]; if (!A) return;
+      A.weeks.forEach(function (w) { w.games.forEach(function (g) { if (g.s1 == null || g.s2 == null) return; all.push({ t1: g.t1, t2: g.t2, s1: g.s1, s2: g.s2, ot: g.ot, season: y[0], label: w.label, date: w.date, tour: !!w.tournament }); }); });
+    });
+    var qa = Q.get("a") || "", qb = Q.get("b") || "", ids = {}; all.forEach(function (g) { ids[g.t1] = 1; ids[g.t2] = 1; });
+    var opts = function (sel) { return '<option value="">Select team</option>' + teams.filter(function (t) { return ids[t.id]; }).map(function (t) { return '<option value="' + t.id + '"' + (t.id === sel ? " selected" : "") + ">" + esc(t.name) + "</option>"; }).join(""); };
+    var out = '<div class="tabs"><a class="chip" style="text-decoration:none" href="teams.html">Teams</a><a class="chip on" style="text-decoration:none" href="h2h.html">Head-to-Head</a><a class="chip" style="text-decoration:none" href="teams.html#map">Map</a></div>' +
+      '<div class="bar"><label>Team <select id="ha">' + opts(qa) + '</select></label><label>vs. <select id="hb">' + opts(qb) + "</select></label></div>";
+    function series(a, b) {
+      var r = { w: 0, l: 0, pf: 0, pa: 0, g: [] };
+      all.forEach(function (g) {
+        var x = null; if (g.t1 === a && g.t2 === b) x = [g.s1, g.s2]; else if (g.t2 === a && g.t1 === b) x = [g.s2, g.s1];
+        if (!x) return; if (x[0] > x[1]) r.w++; else if (x[1] > x[0]) r.l++; r.pf += x[0]; r.pa += x[1]; r.g.push({ g: g, x: x });
+      });
+      return r;
+    }
+    out += '<div class="note">Results from the 2025 and 2026 seasons (regular season and championship tournament games with a posted score). Records are wins-losses from the first team\'s perspective.</div>';
+    if (qa && qb && qa !== qb) {
+      var r = series(qa, qb);
+      out += "<h2>" + esc(tn(qa)) + " vs. " + esc(tn(qb)) + "</h2><hr class=\"rule\">";
+      if (!r.g.length) out += '<div class="empty"><b>These teams have not played each other in a recorded game.</b></div>';
+      else {
+        out += '<p><b>' + r.w + "-" + r.l + "</b> &middot; Points " + r.pf + "&ndash;" + r.pa + "</p>";
+        r.g.sort(function (p, q) { return (q.g.date || "").localeCompare(p.g.date || ""); }).forEach(function (e) {
+          out += '<div class="game fin"><div class="t time">' + esc(e.g.season) + '</div><div class="t a' + (e.x[0] > e.x[1] ? " w" : "") + '">' + esc(tn(qa)) + '</div><div class="sc">' + e.x[0] + " &ndash; " + e.x[1] + '</div><div class="t' + (e.x[1] > e.x[0] ? " w" : "") + '">' + esc(tn(qb)) + '</div><div class="meta">' + esc(e.g.label) + (e.g.date ? " &middot; " + fmtShort(e.g.date) : "") + (e.g.ot ? " &middot; OT" : "") + "</div></div>";
+        });
+      }
+    } else {
+      var rows = [], seen = {};
+      Object.keys(ids).forEach(function (a) { Object.keys(ids).forEach(function (b) { if (a >= b) return; var r = series(a, b); if (r.g.length) rows.push({ a: a, b: b, r: r }); }); });
+      rows.sort(function (p, q) { return q.r.g.length - p.r.g.length || tn(p.a).localeCompare(tn(q.a)); });
+      out += '<h2>All Series</h2><hr class="rule"><div class="table-wrap"><table class="tbl"><thead><tr><th>Matchup</th><th>Record</th><th>Games</th><th>Points</th></tr></thead><tbody>' + rows.map(function (x) {
+        var lead = x.r.w >= x.r.l ? [x.a, x.b, x.r.w, x.r.l, x.r.pf, x.r.pa] : [x.b, x.a, x.r.l, x.r.w, x.r.pa, x.r.pf];
+        return '<tr><td><a href="h2h.html?a=' + x.a + "&b=" + x.b + '">' + esc(tn(lead[0])) + " vs. " + esc(tn(lead[1])) + "</a></td><td>" + esc(tn(lead[0])) + " leads " + lead[2] + "-" + lead[3] + "</td><td>" + x.r.g.length + "</td><td>" + lead[4] + "&ndash;" + lead[5] + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+    }
+    el.innerHTML = out;
+    function go() { var u = new URL(location.href), a = $("#ha", el).value, b = $("#hb", el).value; a ? u.searchParams.set("a", a) : u.searchParams.delete("a"); b ? u.searchParams.set("b", b) : u.searchParams.delete("b"); location.href = u.toString(); }
+    $("#ha", el).addEventListener("change", go); $("#hb", el).addEventListener("change", go);
   }
 
   /* ---------- team page ---------- */
@@ -394,7 +483,7 @@
     tick(); setInterval(tick, 30000);
   }
 
-  var R = { keydates: renderKeyDates, standings: renderStandings, ministandings: renderMiniStandings, schedule: renderSchedule, upcoming: renderUpcoming, stats: renderStats, teams: renderTeams, news: renderNews, awards: renderAwards, champions: renderChampions, gallery: renderGallery, count: renderCount, team: renderTeam, game: renderGame };
+  var R = { keydates: renderKeyDates, standings: renderStandings, ministandings: renderMiniStandings, schedule: renderSchedule, upcoming: renderUpcoming, stats: renderStats, teams: renderTeams, h2h: renderH2H, news: renderNews, awards: renderAwards, champions: renderChampions, gallery: renderGallery, count: renderCount, team: renderTeam, game: renderGame };
   $$("[data-render]").forEach(function (el) { var f = R[el.getAttribute("data-render")]; if (f) f(el); });
   var yr = $("#yr"); if (yr) yr.textContent = new Date().getFullYear();
   var mb = $(".menu-btn"), nav = $("#nav");

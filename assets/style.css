@@ -191,3 +191,20 @@ table.mid td.lbl{color:var(--muted);font-weight:600}
 .team-photo{display:block;width:100%;max-height:360px;object-fit:cover;object-position:center 30%;border-radius:12px;margin:14px 0 6px}
 .badge{overflow:hidden;font-size:.95rem}
 .team-hero .badge{font-size:1.3rem}
+
+.day{scroll-margin-top:calc(var(--nav-h) + 16px)}
+.tabs.jam{margin-bottom:10px}
+.watch{font:600 .8rem var(--head);letter-spacing:.08em;margin-left:10px;padding:3px 10px;border-radius:999px;background:var(--purple);color:#fff;text-decoration:none;text-transform:uppercase}
+.watch.off{background:transparent;color:#6b6280;border:1px dashed #b9b0cc;font-weight:500}
+.bar input[type=search]{font:inherit;padding:8px 12px;border:2px solid var(--purple);border-radius:8px;min-width:240px}
+.team-card .muted{font-size:.9rem}
+.mapwrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:800px){.mapwrap{grid-template-columns:1fr}}
+.mapwrap svg{width:100%;height:auto;background:#f6f2fb;border:2px solid var(--purple);border-radius:10px}
+.mapwrap .g{stroke:#ddd3ee;stroke-width:1}
+.mapwrap .d{stroke:#fff;stroke-width:2}.mapwrap .d.c,.num.c,.key.c{fill:#4b1a95;background:#4b1a95}.mapwrap .d.v,.num.v,.key.v{fill:#111;background:#111}
+.mapwrap .n{fill:#fff;font:700 11px var(--head)}
+.maplist{list-style:none;padding:0;margin:0}.maplist li{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px solid #eee}
+.num{display:inline-block;min-width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;color:#fff;font:700 .8rem var(--head)}
+.key{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle;margin:0 4px 0 8px}
+.team-card[hidden],.tgroup[hidden]{display:none}
