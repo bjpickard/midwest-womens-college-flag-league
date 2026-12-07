@@ -13,18 +13,18 @@ MWCFL.scheduleStatus = "draft";
 /* Teams (alphabetical). program: "Club" or "Varsity". logo: optional path e.g. "assets/teams/bethel.png". site: team athletics/club page (shown as "Team site") */
 MWCFL.teams = [
   { id: "aug", logo: "assets/logo-aug.png", abbr: "AUG", name: "Augsburg", program: "Club", site: "https://athletics.augsburg.edu/sports/flagfootball" },
-  { id: "augs", photo: "assets/team-augs.jpg", logo: "assets/logo-augs.png", abbr: "AUS", name: "Augustana", program: "Club", site: "https://www.augie.edu/student-affairs/recreational-services/club-sports/womens-flag-football" },
-  { id: "bet", photo: "assets/team-bet.jpg", logo: "assets/logo-bet.png", abbr: "BU", name: "Bethel", program: "Club" },
-  { id: "con", photo: "assets/team-con.jpg", logo: "assets/logo-con.png", abbr: "CC", name: "Concordia", program: "Club", site: "https://concordiamn.prestosports.com/sports/flagfball/index" },
+  { id: "augs", photo: "assets/team-augs.jpg", photoPos: "0%", logo: "assets/logo-augs.png", abbr: "AUS", name: "Augustana", program: "Club", site: "https://www.augie.edu/student-affairs/recreational-services/club-sports/womens-flag-football" },
+  { id: "bet", photo: "assets/team-bet.jpg", photoPos: "8%", logo: "assets/logo-bet.png", abbr: "BU", name: "Bethel", program: "Club" },
+  { id: "con", photo: "assets/team-con.jpg", photoPos: "5%", logo: "assets/logo-con.png", abbr: "CC", name: "Concordia", program: "Club", site: "https://concordiamn.prestosports.com/sports/flagfball/index" },
   { id: "gus", logo: "assets/logo-gus.png", abbr: "GAC", name: "Gustavus", program: "Club", site: "https://gogusties.com/sports/womens-flag-football" },
   { id: "ham", logo: "assets/logo-ham.png", abbr: "HU", name: "Hamline", program: "Club" },
-  { id: "nw", photo: "assets/team-nw.jpg", logo: "assets/logo-nw.png", abbr: "UNW", name: "Northwestern", program: "Club" },
-  { id: "sb", photo: "assets/team-sb.jpg", logo: "assets/logo-sb.png", abbr: "CSB", name: "Saint Benedict", program: "Varsity", site: "https://gobennies.com/sports/flagfootball" },
+  { id: "nw", photo: "assets/team-nw.jpg", photoPos: "20%", logo: "assets/logo-nw.png", abbr: "UNW", name: "Northwestern", program: "Club" },
+  { id: "sb", photo: "assets/team-sb.jpg", photoPos: "8%", logo: "assets/logo-sb.png", abbr: "CSB", name: "Saint Benedict", program: "Varsity", site: "https://gobennies.com/sports/flagfootball" },
   { id: "sc", logo: "assets/logo-sc.png", abbr: "SCU", name: "St. Catherine", program: "Varsity", site: "https://stkatesathletics.com/sports/flag-football" },
-  { id: "so", photo: "assets/team-so.jpg", logo: "assets/logo-so.png", abbr: "STO", name: "St. Olaf", program: "Club" },
+  { id: "so", photo: "assets/team-so.jpg", photoPos: "28%", logo: "assets/logo-so.png", abbr: "STO", name: "St. Olaf", program: "Club" },
   { id: "sw", logo: "assets/logo-sw.png", abbr: "SMSU", name: "Southwest Minnesota State", program: "Club" },
   { id: "uwrf", logo: "assets/logo-uwrf.png", abbr: "UWRF", name: "UW-River Falls", program: "Club" },
-  { id: "stout", logo: "assets/logo-stout.png", photo: "assets/team-stout.jpg", abbr: "UWS", name: "UW-Stout", program: "Varsity", site: "https://stoutbluedevils.com/sports/flag" }
+  { id: "stout", logo: "assets/logo-stout.png", photo: "assets/team-stout.jpg", photoPos: "14%", abbr: "UWS", name: "UW-Stout", program: "Varsity", site: "https://stoutbluedevils.com/sports/flag" }
 ];
 
 /* Key dates */
