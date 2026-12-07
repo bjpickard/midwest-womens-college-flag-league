@@ -217,8 +217,11 @@ MWCFL.locations = {
 /* Streaming links by host site. Add a url (and optional label) once a host posts its stream, e.g.
    "Saint Benedict": { url: "https://...", label: "Watch Site 1" }. Only hosts with a url show a Watch button. */
 MWCFL.streams = {
-  "Saint Benedict": { url: "" }, "UW-Stout": { url: "" },
-  "Northwestern": { url: "" }, "UW-River Falls": { url: "" },
-  "Gustavus": { url: "" }, "St. Olaf": { url: "" }
+  "Saint Benedict": { url: "https://miacsportsnetwork.com/saintbenedict/", label: "Watch" },
+  "UW-Stout": { url: "https://wiacnetwork.com/stout/", label: "Watch" },
+  "Northwestern": { url: "https://umacsportsnetwork.com/unorthwesterneagles/", label: "Watch" },
+  "UW-River Falls": { url: "https://wiacnetwork.com/riverfalls/", label: "Watch" },
+  "Gustavus": { url: "https://miacsportsnetwork.com/gustavus/", label: "Watch" },
+  "St. Olaf": { url: "https://miacsportsnetwork.com/stolaf/", label: "Watch" }
 };
 MWCFL.streamNote = "Each host site streams its own games. Watch links will be posted here as hosts publish them.";

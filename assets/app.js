@@ -98,7 +98,7 @@
   function boxLink(g) { return g.id && BOX[g.id] ? ' &middot; <a href="game.html?id=' + esc(g.id) + '">Box score</a>' : ""; }
   function gameHtml(g) {
     var f = fin(g), w1 = done(g) ? g.s1 > g.s2 : g.res === "W", w2 = done(g) ? g.s2 > g.s1 : g.res === "L";
-    var meta = (f ? "Final" + (g.ot ? " (OT)" : "") : "Scheduled") + (g.field ? " &middot; Field " + g.field : "") + (g.note ? " &middot; " + esc(g.note) : "") + boxLink(g);
+    var meta = (f ? "Final" + (g.ot ? " (OT)" : "") : "Scheduled") + (g.field ? " &middot; Field " + g.field : "") + (g.note ? " &middot; " + esc(g.note) : "") + boxLink(g) + ' &middot; <a href="h2h.html?a=' + esc(g.t1) + "&b=" + esc(g.t2) + '">History</a>';
     return '<div class="game' + (f ? " fin" : "") + '"><div class="t time">' + esc(g.time || "") + '</div><div class="t a' + (w1 ? " w" : "") + '">' + teamLink(g.t1) + '</div><div class="sc">' + (done(g) ? g.s1 + " &ndash; " + g.s2 : g.res ? g.res : '<span class="vs">VS</span>') + '</div><div class="t' + (w2 ? " w" : "") + '">' + teamLink(g.t2) + "</div>" + '<div class="meta">' + meta + "</div></div>";
   }
   function timeKey(t) { var m = /(\d+):(\d+) (AM|PM)/.exec(t || ""); if (!m) return 0; var h = +m[1] % 12 + (m[3] === "PM" ? 12 : 0); return h * 60 + +m[2]; }
@@ -261,7 +261,7 @@
   function mapHtml() {
     var L = D.locations || {}, ids = teams.filter(function (t) { return L[t.id]; });
     if (!ids.length) return "";
-    var W = 640, H = 520, lo0 = -97.6, lo1 = -91.6, la0 = 43.2, la1 = 47.2, k = Math.cos(45 * Math.PI / 180);
+    var W = 640, H = 560, lo0 = -97.8, lo1 = -90.2, la0 = 43.1, la1 = 47.3, k = Math.cos(45 * Math.PI / 180);
     var sx = W / ((lo1 - lo0) * k), sy = H / (la1 - la0), sc = Math.min(sx, sy), ox = (W - (lo1 - lo0) * k * sc) / 2;
     function X(lo) { return ox + (lo - lo0) * k * sc; } function Y(la) { return (la1 - la) * sc; }
     var grid = "";
@@ -269,9 +269,11 @@
     for (var la = 44; la <= 47; la++) grid += '<line x1="0" y1="' + Y(la) + '" x2="' + W + '" y2="' + Y(la) + '" class="g"/>';
     var pts = ids.map(function (t, i) { var l = L[t.id]; return { t: t, n: i + 1, x: X(l.lon), y: Y(l.lat), l: l }; });
     for (var it = 0; it < 80; it++) pts.forEach(function (a) { pts.forEach(function (b) { if (a === b) return; var dx = a.x - b.x, dy = a.y - b.y, d = Math.sqrt(dx * dx + dy * dy) || 0.01; if (d < 26) { var m = (26 - d) / 2 / d; a.x += dx * m; a.y += dy * m; b.x -= dx * m; b.y -= dy * m; } }); });
+    var geo = (D.mapGeo || []).map(function (g) { return '<path d="' + g.d + '" class="st' + (g.id === "Minnesota" || g.id === "Wisconsin" || g.id === "South Dakota" ? " mem" : "") + '"/>'; }).join("");
+    var lab = [["MINNESOTA", -94.6, 46.35], ["WISCONSIN", -90.9, 45.3], ["SOUTH DAKOTA", -97.0, 44.2], ["IOWA", -94.5, 43.35], ["NORTH DAKOTA", -97.1, 47.05]].map(function (l) { return '<text x="' + X(l[1]).toFixed(0) + '" y="' + Y(l[2]).toFixed(0) + '" class="sl">' + l[0] + "</text>"; }).join("");
     var dots = pts.map(function (p) { return '<a href="team.html?team=' + p.t.id + '"><circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="11" class="d ' + (p.t.program === "Varsity" ? "v" : "c") + '"/><text x="' + p.x.toFixed(1) + '" y="' + (p.y + 4).toFixed(1) + '" text-anchor="middle" class="n">' + p.n + "</text><title>" + esc(p.t.name + " \u2013 " + p.l.city) + "</title></a>"; }).join("");
     var leg = pts.map(function (p) { return '<li><b class="num ' + (p.t.program === "Varsity" ? "v" : "c") + '">' + p.n + '</b><a href="team.html?team=' + p.t.id + '">' + esc(p.t.name) + '</a><span class="muted"> &middot; ' + esc(p.l.city) + "</span></li>"; }).join("");
-    return '<h2 id="map" style="margin-top:34px">Membership Map</h2><hr class="rule"><div class="mapwrap"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Map of MWCFL member campuses">' + grid + dots + '</svg><div><ol class="maplist">' + leg + '</ol><p class="muted"><span class="key v"></span> Varsity <span class="key c"></span> Club &middot; Approximate campus-city locations.</p></div></div>';
+    return '<h2 id="map" style="margin-top:34px">Membership Map</h2><hr class="rule"><div class="mapwrap"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Map of MWCFL member campuses">' + geo + lab + dots + '</svg><div><ol class="maplist">' + leg + '</ol><p class="muted"><span class="key v"></span> Varsity <span class="key c"></span> Club &middot; Approximate campus-city locations.</p></div></div>';
   }
   function renderTeams(el) {
     var st = {}; standings2027().forEach(function (x) { st[x.id] = x; });
@@ -316,8 +318,10 @@
       out += "<h2>" + esc(tn(qa)) + " vs. " + esc(tn(qb)) + "</h2><hr class=\"rule\">";
       if (!r.g.length) out += '<div class="empty"><b>These teams have not played each other in a recorded game.</b></div>';
       else {
-        out += '<p><b>' + r.w + "-" + r.l + "</b> &middot; Points " + r.pf + "&ndash;" + r.pa + "</p>";
-        r.g.sort(function (p, q) { return (q.g.date || "").localeCompare(p.g.date || ""); }).forEach(function (e) {
+        r.g.sort(function (p, q) { return (q.g.date || "").localeCompare(p.g.date || ""); });
+        var lw = r.g[0].x[0] > r.g[0].x[1] ? tn(qa) : r.g[0].x[1] > r.g[0].x[0] ? tn(qb) : "";
+        out += '<p><b>' + esc(tn(qa)) + " " + r.w + "-" + r.l + "</b> &middot; Points " + r.pf + "&ndash;" + r.pa + " &middot; Last meeting: " + esc(r.g[0].g.season) + (lw ? " (" + esc(lw) + " won)" : "") + "</p>";
+        r.g.forEach(function (e) {
           out += '<div class="game fin"><div class="t time">' + esc(e.g.season) + '</div><div class="t a' + (e.x[0] > e.x[1] ? " w" : "") + '">' + esc(tn(qa)) + '</div><div class="sc">' + e.x[0] + " &ndash; " + e.x[1] + '</div><div class="t' + (e.x[1] > e.x[0] ? " w" : "") + '">' + esc(tn(qb)) + '</div><div class="meta">' + esc(e.g.label) + (e.g.date ? " &middot; " + fmtShort(e.g.date) : "") + (e.g.ot ? " &middot; OT" : "") + "</div></div>";
         });
       }
