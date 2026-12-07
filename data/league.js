@@ -19,7 +19,7 @@ MWCFL.teams = [
   { id: "gus", logo: "assets/logo-gus.png", abbr: "GAC", name: "Gustavus", program: "Club", site: "https://gogusties.com/sports/womens-flag-football" },
   { id: "ham", logo: "assets/logo-ham.png", abbr: "HU", name: "Hamline", program: "Club" },
   { id: "nw", photo: "assets/team-nw.jpg", photoPos: "20%", logo: "assets/logo-nw.png", abbr: "UNW", name: "Northwestern", program: "Club" },
-  { id: "sb", photo: "assets/team-sb.jpg", photoPos: "8%", logo: "assets/logo-sb.png", abbr: "CSB", name: "Saint Benedict", program: "Varsity", site: "https://gobennies.com/sports/flagfootball" },
+  { id: "sb", photo: "assets/team-sb.jpg", photoPos: "25%", photoH: "500px", logo: "assets/logo-sb.png", abbr: "CSB", name: "Saint Benedict", program: "Varsity", site: "https://gobennies.com/sports/flagfootball" },
   { id: "sc", logo: "assets/logo-sc.png", abbr: "SCU", name: "St. Catherine", program: "Varsity", site: "https://stkatesathletics.com/sports/flag-football" },
   { id: "so", photo: "assets/team-so.jpg", photoPos: "28%", logo: "assets/logo-so.png", abbr: "STO", name: "St. Olaf", program: "Club" },
   { id: "sw", logo: "assets/logo-sw.png", abbr: "SMSU", name: "Southwest Minnesota State", program: "Club" },
