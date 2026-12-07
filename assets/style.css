@@ -188,7 +188,7 @@ table.mid td.lbl{color:var(--muted);font-weight:600}
 .badge img{border-radius:0;background:transparent;object-fit:contain;padding:2px}
 .badge:has(img){background:transparent}
 .team-hero .badge:has(img),.sb .tm .badge:has(img){background:#fff;border-radius:12px;padding:4px}
-.team-photo{display:block;width:100%;max-height:360px;object-fit:cover;object-position:center 30%;border-radius:12px;margin:14px 0 6px}
+.team-photo{display:block;width:100%;max-height:580px;object-fit:cover;object-position:center top;border-radius:12px;margin:14px 0 6px}
 .badge{overflow:hidden;font-size:.95rem}
 .team-hero .badge{font-size:1.3rem}
 
